@@ -1,101 +1,78 @@
-"""Writes Capsule token files (W3C DTCG format, Tokens Studio compatible) from the values in Pharmora's src/index.css.
-Run once to seed tokens/. After that, tokens/*.json is the source of truth (edited from Figma via Tokens Studio)."""
-import json, math, os
+"""Capsule v2 tokens, taken from the live Pharmora Lab (pharmora-lab/counter-sale/tokens.css + style.css).
+Theme names are the Lab's own names, so the Lab can import Capsule instead of its tokens.css.
+Run once to seed tokens/. After that tokens/*.json is the source of truth (synced with Figma)."""
+import json, os
 OUT = os.path.join(os.path.dirname(__file__), '..', 'tokens')
-
-def oklch(L, C, H):
-    a, b = C*math.cos(math.radians(H)), C*math.sin(math.radians(H))
-    l_, m_, s_ = L+0.3963377774*a+0.2158037573*b, L-0.1055613458*a-0.0638541728*b, L-0.0894841775*a-1.2914855480*b
-    l, m, s = l_**3, m_**3, s_**3
-    rgb = [4.0767416621*l-3.3077115913*m+0.2309699292*s, -1.2684380046*l+2.6097574011*m-0.3413193965*s, -0.0041960863*l-0.7034186147*m+1.7076147010*s]
-    def g(x):
-        x = min(1, max(0, x)); return 12.92*x if x <= 0.0031308 else 1.055*x**(1/2.4)-0.055
-    return '#' + ''.join(f'{round(g(c)*255):02X}' for c in rgb)
-
-STEPS = [50,100,200,300,400,500,600,700,800,900]
-def ramp(anchors, hue):
-    """anchors: {step: (L, C[, H])}; interpolate the rest in OKLCH."""
-    pts = sorted((s, v[0], v[1], v[2] if len(v) > 2 else hue) for s, v in anchors.items())
-    out = {}
-    for s in STEPS:
-        lo = max([p for p in pts if p[0] <= s], default=pts[0]); hi = min([p for p in pts if p[0] >= s], default=pts[-1])
-        t = 0 if hi[0] == lo[0] else (s-lo[0])/(hi[0]-lo[0])
-        out[str(s)] = {'$type': 'color', '$value': oklch(*(lo[i]+(hi[i]-lo[i])*t for i in (1, 2, 3)))}
-    return out
-
-def c(hexv): return {'$type': 'color', '$value': hexv}
-color = {
-  'white': c('#FFFFFF'), 'black': c('#000000'),
-  # warm paper neutrals; the dark end leans green to match the ink colour
-  'neutral': {'0': c(oklch(0.998,0.002,90)), '50': c(oklch(0.984,0.004,90)), '75': c(oklch(0.971,0.006,95)),
-              '100': c(oklch(0.958,0.006,95)), '200': c(oklch(0.928,0.006,110)), '300': c(oklch(0.885,0.009,95)),
-              '400': c(oklch(0.72,0.02,105)), '500': c(oklch(0.6,0.01,90)), '600': c(oklch(0.47,0.016,120)),
-              '700': c(oklch(0.42,0.012,90)), '800': c(oklch(0.29,0.02,160)), '900': c(oklch(0.235,0.014,160)),
-              '950': c(oklch(0.18,0.012,160)), '1000': c(oklch(0.14,0.01,160))},
-  # brand: the logo greens (700 = primary, 600 = focus ring, 400 = bright, 200 = mint, 50 = accent)
-  'green': {'50': c('#E3F6EE'), '100': c('#C6EEDD'), '200': c('#93E0C4'), '300': c('#5FD3AB'), '400': c('#0ED095'),
-            '500': c('#04A57A'), '600': c('#017A5D'), '700': c('#025A3F'), '800': c('#024632'), '900': c('#013324')},
-  'emerald': ramp({50:(0.955,0.035), 500:(0.6,0.13), 700:(0.42,0.09,158), 900:(0.3,0.06,158)}, 155),
-  'red':     ramp({50:(0.955,0.028), 500:(0.53,0.19), 700:(0.45,0.16), 900:(0.32,0.11)}, 27),
-  'amber':   ramp({50:(0.96,0.045,88), 400:(0.72,0.14), 700:(0.45,0.1,70), 900:(0.32,0.07,70)}, 80),
-  'orange':  ramp({50:(0.955,0.04,60), 500:(0.56,0.15), 700:(0.47,0.13), 900:(0.33,0.09)}, 48),
-  'yellow':  ramp({50:(0.965,0.06,100), 300:(0.8,0.14), 700:(0.44,0.09,90), 900:(0.32,0.06,90)}, 95),
-  'violet':  ramp({50:(0.95,0.03), 500:(0.55,0.15), 700:(0.43,0.15), 900:(0.3,0.1)}, 295),
-}
+def c(h): return {'$type': 'color', '$value': h}
 def n(v, t='number'): return {'$type': t, '$value': v}
-def px(d): return {k: n(v, 'dimension') for k, v in d.items()}
+def d(v): return n(v, 'dimension')
+
+# Primitives: every colour the Lab uses, grouped by hue, steps ordered light (low) to dark (high).
+color = {
+  'white': c('#FFFFFF'),
+  'sage': {'25': c('#F3F6F0'), '50': c('#F0F5EC'), '75': c('#EBEFE7'), '100': c('#E6EEE1'), '125': c('#E2E8DD'), '150': c('#E1E7DC'),
+           '175': c('#DDE4D8'), '200': c('#D9E8D0'), '250': c('#C6D2BE'), '300': c('#C3CFBB'), '500': c('#6E8463'), '600': c('#55604F'),
+           '700': c('#3C4637'), '800': c('#34422D'), '900': c('#263121'), '950': c('#161D12')},
+  'green': {'50': c('#EEF6F1'), '75': c('#E2F5E7'), '100': c('#D6EBDE'), '200': c('#9CCDAE'), '250': c('#8FDFA4'),
+            '600': c('#237445'), '700': c('#17613A'), '800': c('#1B5C36')},
+  'lime': {'300': c('#CFE56A')},
+  'yellow': {'100': c('#FFF4C7')},
+  'olive': {'400': c('#7C8A76')},
+  'brown': {'600': c('#8A4B2C')},
+  'orange': {'50': c('#FFF1E3'), '400': c('#D08A4E'), '600': c('#B4540A'), '700': c('#A84A06'), '800': c('#8A3C04')},
+  'red': {'50': c('#FCEBEA'), '600': c('#B3261E'), '700': c('#A11D17')},
+  'blue': {'50': c('#E8EEFB'), '600': c('#1F5FA8'), '700': c('#1F4FA3')},
+  'teal': {'600': c('#1B6E73')}, 'violet': {'600': c('#6B4397')}, 'rose': {'600': c('#A33A58')}, 'slate': {'600': c('#4B5563')},
+}
 primitives = {
   'color': color,
-  'spacing': px({'0':'0px','2xs':'2px','xs':'4px','sm':'8px','md':'12px','lg':'16px','xl':'20px','2xl':'24px','3xl':'32px','4xl':'40px','5xl':'48px','6xl':'64px'}),
-  'radius': px({'none':'0px','xs':'6px','sm':'8px','md':'10px','lg':'12px','xl':'14px','2xl':'18px','3xl':'20px','full':'999px'}),
-  'font': {
-    'family': {'sans': n('Geist','fontFamilies'), 'mono': n('Geist Mono','fontFamilies')},
-    'size': px({'xs':'12px','sm':'13.5px','md':'14.5px','lg':'16px','xl':'18px','2xl':'21px','3xl':'24px','4xl':'30px'}),
-    'weight': {'regular': n(400,'fontWeights'), 'medium': n(500,'fontWeights'), 'semibold': n(600,'fontWeights'), 'bold': n(650,'fontWeights')},
-    'lineHeight': {'tight': n(1.2,'lineHeights'), 'normal': n(1.45,'lineHeights')},
-  },
-  'shadow': {
-    'card': {'$type':'shadow','$value':[{'x':'0','y':'1px','blur':'1px','spread':'0','color':'#1E2E2808'},{'x':'0','y':'2px','blur':'6px','spread':'-2px','color':'#1E2E280D'},{'x':'0','y':'14px','blur':'32px','spread':'-20px','color':'#1E2E282E'}]},
-    'float': {'$type':'shadow','$value':[{'x':'0','y':'1px','blur':'2px','spread':'0','color':'#1E2E280D'},{'x':'0','y':'8px','blur':'20px','spread':'-8px','color':'#1E2E2824'},{'x':'0','y':'32px','blur':'64px','spread':'-24px','color':'#1E2E284D'}]},
-  },
-  'motion': {'duration': {'fast': n('120ms','duration'), 'base': n('160ms','duration'), 'slow': n('240ms','duration')},
-             'easing': {'out-soft': n([0.22,1,0.36,1],'cubicBezier')}},
-  'breakpoint': px({'mobile':'360px','tablet':'768px','desktop':'1024px','wide':'1440px'}),
+  'radius': {'none': d('0px'), 'round': d('999px')},   # square everywhere; round only for icon circles
+  'font': {'family': {'head': n('Outfit', 'fontFamilies'), 'text': n('Instrument Sans', 'fontFamilies'), 'mono': n('ui-monospace', 'fontFamilies')},
+           'weight': {'regular': n(400, 'fontWeights'), 'medium': n(500, 'fontWeights'), 'semibold': n(600, 'fontWeights'), 'bold': n(700, 'fontWeights')}},
+  'shadow': {'dialog': {'$type': 'shadow', '$value': [
+      {'x': '0', 'y': '0', 'blur': '0', 'spread': '1px', 'color': '#2631211A'},
+      {'x': '0', 'y': '10px', 'blur': '28px', 'spread': '0', 'color': '#26312124'},
+      {'x': '0', 'y': '36px', 'blur': '90px', 'spread': '0', 'color': '#2631214D'}]}},
+  'breakpoint': {'mobile-max': d('1000px'), 'compact-max': d('1279px'), 'large-min': d('1900px')},
 }
-def a(path): return {'$type': 'color', '$value': '{color.' + path + '}'}
-def theme(dark):
-    d = dark
-    fam = lambda f, base='500': {'default': a(f'{f}.{"400" if d else base}'), 'subtle': a(f'{f}.{"900" if d else "50"}'), 'text': a(f'{f}.{"300" if d else "700"}')}
-    return {
-      'surface': {'background': a('neutral.1000' if d else 'neutral.50'), 'raised': a('neutral.950' if d else 'neutral.0'),
-                  'subtle': a('neutral.900' if d else 'neutral.100'), 'sidebar': a('neutral.950' if d else 'neutral.75')},
-      'text': {'default': a('neutral.50' if d else 'neutral.900'), 'strong': a('neutral.0' if d else 'neutral.800'),
-               'muted': a('neutral.400' if d else 'neutral.600'), 'on-brand': a('neutral.1000' if d else 'white'),
-               'brand': a('green.300' if d else 'green.700')},
-      'border': {'default': a('neutral.800' if d else 'neutral.200'), 'input': a('neutral.700' if d else 'neutral.300'),
-                 'focus': a('green.400' if d else 'green.600')},
-      'brand': {'primary': a('green.400' if d else 'green.700'), 'primary-hover': a('green.300' if d else 'green.800'),
-                'mid': a('green.500' if d else 'green.600'), 'bright': a('green.400'), 'mint': a('green.200'),
-                'subtle': a('green.900' if d else 'green.50'), 'subtle-text': a('green.200' if d else 'green.700')},
-      'feedback': {'danger': fam('red'), 'warning': fam('amber'), 'success': fam('emerald'), 'info': fam('violet')},
-      # Pharmora's own classification: how a medicine's stock or expiry reads at a glance
-      'stock': {'critical': fam('red'), 'low': fam('amber', '400'), 'expiring': fam('orange'), 'soon': fam('yellow', '300'),
-                'healthy': fam('emerald'), 'out': {'default': a('neutral.500'), 'subtle': a('neutral.900' if d else 'neutral.100'), 'text': a('neutral.300' if d else 'neutral.700')}},
-      'chart': {'1': a('green.400' if d else 'green.700'), '2': a('neutral.400'), '3': a('amber.400'), '4': a('green.600'), '5': a('green.200')},
-    }
-def screen(mobile):
-    m = mobile
-    return {'control': {'height': {'sm': n('36px' if m else '32px','dimension'), 'md': n('44px' if m else '36px','dimension'), 'lg': n('48px' if m else '44px','dimension')}},
-            'text': {'body': n('{font.size.lg}' if m else '{font.size.md}','dimension'), 'title': n('{font.size.xl}' if m else '{font.size.2xl}','dimension')},
-            'layout': {'gutter': n('{spacing.md}' if m else '{spacing.lg}','dimension'), 'card-radius': n('{radius.xl}' if m else '{radius.2xl}','dimension')}}
+def a(p): return {'$type': 'color', '$value': '{color.' + p + '}'}
+theme = {
+  'bg': {'nav': a('sage.900'), 'page': a('sage.25'), 'tab': a('sage.125'), 'sheet': a('white'), 'panel': a('sage.50'), 'strip': a('sage.100'),
+         'field': a('white'), 'focus': a('green.75'), 'disabled': a('sage.150'), 'money': a('lime.300'), 'entry': a('yellow.100')},
+  'nav': {'mint': a('green.250'), 'field': a('sage.800'), 'ink': a('sage.200'), 'line': a('sage.500')},
+  'line': {'soft': a('sage.75'), 'soft-2': a('sage.250'), 'panel': a('sage.175'), 'field': a('sage.175'), 'strong': a('sage.300'), 'focus': a('green.600')},
+  'ink': {'1': a('sage.950'), '2': a('sage.700'), '3': a('sage.600'), '4': a('olive.400'), 'on-dark': a('white'), 'disabled': a('sage.600')},
+  'careful': {'bg': a('orange.50'), 'line': a('orange.400'), 'ink': a('orange.700'), 'ink-2': a('orange.800')},
+  'stop': {'bg': a('red.50'), 'line': a('red.600'), 'ink': a('red.700')},
+  'good': {'bg': a('green.75'), 'line': a('green.200'), 'ink': a('green.700')},
+  'return': {'bg': a('blue.50'), 'ink': a('blue.700')},
+  'action': {'bg': a('green.600'), 'hover': a('green.800'), 'ink': a('green.800'), 'line': a('sage.250'), 'soft': a('green.50'), 'on': a('white'), 'on-2': a('green.100')},
+  'group': {'buy': a('blue.600'), 'stock': a('orange.600'), 'money': a('teal.600'), 'reports': a('violet.600'), 'people': a('rose.600'), 'settings': a('slate.600'), 'masters': a('brown.600')},
+}
+# Screen size: the Lab's one unit u. Every size is a multiple of it. Values resolved per mode (Figma has no calc).
+MODES = {'desktop': 4, 'compact': 3, 'large': 5, 'mobile': 4}
+def screen(mode):
+    u = MODES[mode]
+    px = lambda k: d(f'{round(k * u, 2):g}px')
+    out = {'u': px(1),
+           'ctl': px(9), 'ctl-s': px(8), 'h-row': px(10), 'h-field': px(11), 'h-pay': px(15), 'h-save': px(11),
+           'gap': px(2),
+           'space': {k: px(m) for k, m in [('1', 1), ('1-5', 1.5), ('2', 2), ('2-5', 2.5), ('3', 3), ('4', 4), ('6', 6)]}}
+    # type sizes t1..t7: the Lab's final values (later CSS rules win)
+    t = {'desktop': [12, 14, 14, 16, 20, 24, 32], 'mobile': [12, 14, 14, 16, 20, 24, 32],
+         'compact': [12, 12, 12, 14, 16, 20, 24], 'large': [14, 16, 16, 20, 24, 28, 36]}[mode]
+    out['t'] = {str(i + 1): d(f'{v:g}px') for i, v in enumerate(t)}
+    return out
 
-def w(p, d): json.dump(d, open(os.path.join(OUT, p), 'w'), indent=2); print('wrote', p)
+def w(p, data):
+    os.makedirs(os.path.dirname(os.path.join(OUT, p)), exist_ok=True)
+    json.dump(data, open(os.path.join(OUT, p), 'w'), indent=2); print('wrote', p)
+for old in ['theme/dark.json', 'screen/mobile.json', 'screen/desktop.json']:
+    pth = os.path.join(OUT, old)
+    if os.path.exists(pth): os.remove(pth)
 w('primitives.json', primitives)
-w('theme/light.json', theme(False)); w('theme/dark.json', theme(True))
-w('screen/desktop.json', screen(False)); w('screen/mobile.json', screen(True))
-w('$metadata.json', {'tokenSetOrder': ['primitives', 'theme/light', 'theme/dark', 'screen/desktop', 'screen/mobile']})
-w('$themes.json', [
-  {'id': 'light', 'name': 'Light', 'group': 'Theme', 'selectedTokenSets': {'primitives': 'source', 'theme/light': 'enabled'}},
-  {'id': 'dark', 'name': 'Dark', 'group': 'Theme', 'selectedTokenSets': {'primitives': 'source', 'theme/dark': 'enabled'}},
-  {'id': 'desktop', 'name': 'Desktop', 'group': 'Screen size', 'selectedTokenSets': {'primitives': 'source', 'screen/desktop': 'enabled'}},
-  {'id': 'mobile', 'name': 'Mobile', 'group': 'Screen size', 'selectedTokenSets': {'primitives': 'source', 'screen/mobile': 'enabled'}}])
+w('theme/light.json', theme)
+for m in MODES: w(f'screen/{m}.json', screen(m))
+w('$metadata.json', {'tokenSetOrder': ['primitives', 'theme/light'] + [f'screen/{m}' for m in MODES]})
+w('$themes.json', [{'id': 'light', 'name': 'Light', 'group': 'Theme', 'selectedTokenSets': {'primitives': 'source', 'theme/light': 'enabled'}}] +
+  [{'id': m, 'name': m.title(), 'group': 'Screen size', 'selectedTokenSets': {'primitives': 'source', f'screen/{m}': 'enabled'}} for m in MODES])

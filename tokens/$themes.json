@@ -9,21 +9,30 @@
     }
   },
   {
-    "id": "dark",
-    "name": "Dark",
-    "group": "Theme",
-    "selectedTokenSets": {
-      "primitives": "source",
-      "theme/dark": "enabled"
-    }
-  },
-  {
     "id": "desktop",
     "name": "Desktop",
     "group": "Screen size",
     "selectedTokenSets": {
       "primitives": "source",
       "screen/desktop": "enabled"
+    }
+  },
+  {
+    "id": "compact",
+    "name": "Compact",
+    "group": "Screen size",
+    "selectedTokenSets": {
+      "primitives": "source",
+      "screen/compact": "enabled"
+    }
+  },
+  {
+    "id": "large",
+    "name": "Large",
+    "group": "Screen size",
+    "selectedTokenSets": {
+      "primitives": "source",
+      "screen/large": "enabled"
     }
   },
   {

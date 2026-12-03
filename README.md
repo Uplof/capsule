@@ -1,22 +1,22 @@
 # Capsule
 
-Pharmora's design system. Tokens live in Figma, sync to this repo through Tokens Studio, build into CSS, and publish to npm as `@pharmora/capsule`.
+Pharmora's design system, built from the Pharmora Lab (square, Outfit + Instrument Sans, the Lab's own token names). Tokens live in Figma, sync to this repo, build into CSS, and publish to npm as `@pharmora/capsule`. Docs: https://capsule.mypharmora.com
 
 ## Use it
 ```bash
 npm i @pharmora/capsule
 ```
 ```css
-@import "@pharmora/capsule/css";         /* all --cap-* variables, light + dark + mobile */
-@import "@pharmora/capsule/shadcn.css";  /* maps shadcn and old Pharmora names (--primary, --critical-ink ...) */
-@import "@pharmora/capsule/tailwind.css";/* optional: bg-surface-raised, text-stock-low-text ... */
+@import "@pharmora/capsule/css";          /* every variable: --bg-nav, --ink-1, --t1, --h-row ... with the Lab's screen-size rules */
+@import "@pharmora/capsule/shadcn.css";   /* optional: shadcn/ui names mapped onto Capsule */
+@import "@pharmora/capsule/tailwind.css"; /* optional: bg-bg-sheet, text-ink-1 ... */
 ```
-Dark mode: add `class="dark"` or `data-theme="dark"` on `<html>`. Mobile sizes apply below 768px.
+In the Lab: replace `counter-sale/tokens.css` with `@pharmora/capsule/css`. The names are the same, nothing else changes.
 
 ## Three token layers
-1. **Primitives** (`tokens/primitives.json`): colour ramps, spacing, radius, type, shadow, motion, breakpoints. Never used directly in screens.
-2. **Theme** (`tokens/theme/light.json`, `dark.json`): what a colour is for. surface, text, border, brand, feedback, stock, chart.
-3. **Screen size** (`tokens/screen/desktop.json`, `mobile.json`): sizes that change on small screens.
+1. **Primitives** (`tokens/primitives.json`): every raw colour the Lab uses, fonts, radius. Never used on screens (`--cap-*`).
+2. **Theme** (`tokens/theme/light.json`): the Lab's own names: bg, nav, line, ink, careful, stop, good, return, action, group.
+3. **Screen size** (`tokens/screen/*.json`): the unit `u` and every size made from it, in four modes: Desktop (u 4px), Compact (3px), Large (5px), Mobile.
 
 ## How a token change reaches the app
 1. Change a variable in Figma, then in Tokens Studio push to a branch of this repo.

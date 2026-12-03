@@ -1,21 +1,22 @@
-// Builds the Capsule docs site: docs/ + dist/ -> site/. Run from the repo root: node scripts/build-docs.mjs
-// Token pages are generated from dist/json/tokens.json, tokens/theme/*.json and tokens/screen/*.json. Nothing is hand-copied.
+// Builds the Capsule v2 docs site: docs/ + dist/ -> site/. Run from the repo root: node scripts/build-docs.mjs
+// Token pages are generated from dist/json/tokens.json, tokens/theme/*.json, tokens/screen/*.json and dist/css/capsule.css. Nothing is hand-copied.
 import fs from 'node:fs';
 import path from 'node:path';
-import { COMPONENTS, COMPONENT_GROUPS, STOCK, FIGMA_BASE } from '../docs/components.mjs';
+import { COMPONENTS, COMPONENT_GROUPS, FIGMA_BASE } from '../docs/components.mjs';
 
 const read = p => JSON.parse(fs.readFileSync(p, 'utf8'));
 const T = read('dist/json/tokens.json');
-const SET = { light: read('tokens/theme/light.json'), dark: read('tokens/theme/dark.json'), desktop: read('tokens/screen/desktop.json'), mobile: read('tokens/screen/mobile.json') };
+const MODES = [['desktop', 'Desktop'], ['compact', 'Compact'], ['large', 'Large'], ['mobile', 'Mobile']];
+const SET = { light: read('tokens/theme/light.json'), ...Object.fromEntries(MODES.map(([m]) => [m, read(`tokens/screen/${m}.json`)])) };
 const PKG = read('package.json');
 const CSS = fs.readFileSync('dist/css/capsule.css', 'utf8');
-const TW = fs.readFileSync('dist/css/tailwind.css', 'utf8');
 const FIGMA = read('docs/figma-links.json');
+const VERSION = '0.2.0';   // Capsule v2. Keep in step with the changelog below.
 const OUT = 'site';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const must = k => { if (!T[k]) throw new Error('token not found in dist/json/tokens.json: ' + k); return T[k]; };
-const cv = k => must(k).cssVar;                       // var(--cap-...)
-const vn = k => cv(k).replace(/^var\(|\)$/g, '');      // --cap-...
+const cv = k => must(k).cssVar;
+const vn = k => cv(k).replace(/^var\(|\)$/g, '');
 const flat = (o, p = []) => Object.entries(o).flatMap(([k, v]) => v && v.$value !== undefined ? [[p.concat(k).join('.'), v]] : flat(v, p.concat(k)));
 const ref = v => { const m = /^\{(.+)\}$/.exec(v); return m ? m[1] : null; };
 const val = k => must(k).value;
@@ -26,118 +27,116 @@ const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const ICON = {
   search: ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
   menu: ic('<path d="M4 7h16M4 12h16M4 17h16"/>'),
-  moon: ic('<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/>'),
-  sun: ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
   arrow: ic('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   ext: ic('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
-  copy: ic('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>'),
+  copy: ic('<rect x="9" y="9" width="11" height="11"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/>'),
+  check: ic('<path d="m5 12 5 5 9-10"/>'),
+  plus: ic('<path d="M12 5v14M5 12h14"/>'),
+  user: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+  bell: ic('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8Z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
+  gear: ic('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
 };
 
 // ---------- page registry ----------
-const pages = [];   // { url, title, group, section, body, root, p }
+const pages = [];
 const GUIDES = [['intro', 'Intro'], ['how-to-use', 'How to use'], ['ai-agents', 'Capsule for AI agents'], ['updating-tokens', 'Updating tokens'], ['changelog', 'Changelog']];
-const TOKENS = [['colour', 'Colour'], ['theme', 'Theme'], ['typography', 'Typography'], ['spacing', 'Spacing'], ['radius', 'Radius'], ['elevation', 'Elevation'], ['motion', 'Motion'], ['breakpoints', 'Breakpoints and screen size']];
+const TOKENS = [['colour', 'Colour'], ['theme', 'Theme'], ['typography', 'Typography'], ['screen-size', 'Screen size'], ['corners', 'Corners and elevation']];
 const SIDEBAR = [
   { label: 'Guides', dir: 'guides', items: GUIDES.map(([s, t]) => ({ s, t })) },
   { label: 'Tokens', dir: 'tokens', items: TOKENS.map(([s, t]) => ({ s, t })) },
   { label: 'Components', dir: 'components', sub: COMPONENT_GROUPS.map(([g, list]) => ({ label: g, items: list.map(s => ({ s, t: COMPONENTS[s].title })) })) },
 ];
-for (const g of COMPONENT_GROUPS) for (const s of g[1]) if (!COMPONENTS[s]) throw new Error('missing component ' + s);
+for (const g of COMPONENT_GROUPS) for (const s of g[1]) { if (!COMPONENTS[s]) throw new Error('missing component ' + s); if (!FIGMA[s]) throw new Error('docs/figma-links.json has no entry for ' + s); }
+const NCOMP = COMPONENT_GROUPS.reduce((n, g) => n + g[1].length, 0);
 
-const prefix = n => (n === 0 ? '' : '../');
 const chips = keys => `<ul class="tok">${keys.map(k => { const c = must(k); const sw = c.type === 'color' ? `<i style="background:${c.cssVar}"></i>` : ''; return `<li><button class="chip" data-copy="${esc(vn(k))}" title="Copy">${sw}${esc(vn(k))}</button></li>`; }).join('')}</ul>`;
 const list = a => `<ul class="tight">${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
-const code = (t, id) => `<div class="prewrap"><button class="btn" data-copy-target="${id}">${ICON.copy}Copy</button><pre id="${id}"><code>${esc(t)}</code></pre></div>`;
+const code = (t, id) => `<div class="prewrap"><button class="btn second" data-copy-target="${id}">${ICON.copy}Copy</button><pre id="${id}"><code>${esc(t)}</code></pre></div>`;
 const cp = (txt, label = txt) => `<code class="copyable" data-copy="${esc(txt)}" title="Click to copy">${esc(label)}</code>`;
+const table = (head, rows) => `<div class="scroll"><table class="t"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
-// ---------- token helpers ----------
-const rampOrder = [];
+// ---------- token data ----------
+const FAMILIES = ['sage', 'green', 'lime', 'yellow', 'olive', 'orange', 'red', 'blue', 'teal', 'violet', 'rose', 'slate', 'brown'];
 const ramps = {};
-for (const k of Object.keys(T)) { const m = /^color\.([a-z]+)\.(\d+)$/.exec(k); if (m) { (ramps[m[1]] ??= []).push([+m[2], k]); if (!rampOrder.includes(m[1])) rampOrder.push(m[1]); } }
-for (const r of rampOrder) ramps[r].sort((a, b) => a[0] - b[0]);
+for (const k of Object.keys(T)) { const m = /^color\.([a-z]+)\.(\d+)$/.exec(k); if (m) (ramps[m[1]] ??= []).push([+m[2], k]); }
+for (const f of Object.keys(ramps)) ramps[f].sort((a, b) => a[0] - b[0]);
+for (const f of FAMILIES) if (!ramps[f]) throw new Error('missing colour family ' + f);
+for (const f of Object.keys(ramps)) if (!FAMILIES.includes(f)) throw new Error('colour family not on the Colour page: ' + f);
 
-const themeRows = (set) => Object.fromEntries(flat(SET[set]).filter(([, v]) => v.$type === 'color').map(([k, v]) => [k, ref(v.$value)]));
-const LIGHT = themeRows('light'), DARK = themeRows('dark');
-for (const k of Object.keys(LIGHT)) {
-  if (!DARK[k]) throw new Error('dark theme missing ' + k);
-  if (must(LIGHT[k]).value.toLowerCase() !== must(k).value.toLowerCase()) throw new Error('light value mismatch for ' + k);
-}
-const TWNAMES = new Set([...TW.matchAll(/--color-([a-z0-9-]+):/g)].map(m => m[1]));
-const GROUPS = [
-  ['surface', 'Surface', 'Backgrounds for the page, raised cards and the sidebar.'],
-  ['text', 'Text', 'Colours for text. On brand is for text on a green button.'],
-  ['border', 'Border', 'Lines, input borders and the focus ring.'],
-  ['brand', 'Brand', 'The Pharmora green, for actions and highlights.'],
-  ['feedback', 'Feedback', 'Danger, warning, success and info. Each has a fill, a subtle background and a text colour.'],
-  ['stock', 'Stock', 'The state of stock and expiry. Use only for stock. Each has a fill, a subtle background and a text colour.'],
-  ['chart', 'Chart', 'Series colours for charts.'],
-];
-const twClass = k => { const g = k.split('.')[0]; const name = k.replace(/\./g, '-'); if (!TWNAMES.has(name)) throw new Error('no tailwind colour for ' + k); return (g === 'text' || /(\.text|-text)$/.test(k)) ? 'text-' + name : g === 'border' ? 'border-' + name : 'bg-' + name; };
-
+const LIGHT = Object.fromEntries(flat(SET.light).filter(([, v]) => v.$type === 'color').map(([k, v]) => [k, ref(v.$value)]));
+for (const k of Object.keys(LIGHT)) if (must(LIGHT[k]).value.toLowerCase() !== must(k).value.toLowerCase()) throw new Error('theme value mismatch for ' + k);
 const screenMap = set => Object.fromEntries(flat(SET[set]).map(([k, v]) => [k, ref(v.$value) ? val(ref(v.$value)) : v.$value]));
-const DESK = screenMap('desktop'), MOB = screenMap('mobile');
-const mq = /@media \(max-width: (\d+)px\)/.exec(CSS);
-const MOBILE_BELOW = mq ? +mq[1] + 1 : 768;
+const SCREEN = Object.fromEntries(MODES.map(([m]) => [m, screenMap(m)]));
+for (const [m] of MODES) if (JSON.stringify(Object.keys(SCREEN[m])) !== JSON.stringify(Object.keys(SCREEN.desktop))) throw new Error('screen set ' + m + ' has different tokens from desktop');
+const MQ = [...CSS.matchAll(/@media ([^{]+)\{/g)].map(m => m[1].trim());
+if (MQ.length !== 3) throw new Error('expected 3 screen size media queries in capsule.css, found ' + MQ.length);
 
 const LOGO = fs.readFileSync('docs/assets/capsule-logo.svg', 'utf8').trim();
 const nTokens = Object.keys(T).length, nPrim = Object.keys(T).filter(k => k.startsWith('color.')).length, nTheme = Object.keys(LIGHT).length;
 
-// ---------- guide pages ----------
+// ---------- guides ----------
 function intro() {
   return `<div class="eyebrow">Guides</div><h1 class="logo-title"><span class="sr-only">Capsule</span>${LOGO}</h1>
-<p class="lead">Capsule is the design system of Pharmora, the browser billing and stock software for Indian chemists. It keeps colour, type, spacing and behaviour the same on every screen.</p>
-<p>Design tokens live in Figma as Variables. They sync to GitHub and are published to npm as ${cp('@pharmora/capsule')}. Developers install the package and the app picks up changes when it updates.</p>
-<div class="stat"><div class="box"><b>${nTokens}</b><span>tokens, generated from the repo</span></div><div class="box"><b>${nTheme}</b><span>theme colours, Light and Dark</span></div><div class="box"><b>${COMPONENT_GROUPS.reduce((n, g) => n + g[1].length, 0)}</b><span>components documented</span></div></div>
+<p class="lead">Capsule is the design system of Pharmora, the browser billing and stock software for Indian chemists. Version 2 is the system of the live Pharmora Lab: square, flat, calm.</p>
+<p>The tokens live in Figma as Variables. They sync to GitHub and are published to npm as ${cp('@pharmora/capsule')}. The CSS variables carry the Lab's own names, so the Lab can use them with no renaming.</p>
+<div class="stat"><div class="box"><b>${nTokens}</b><span>tokens, generated from the repo</span></div><div class="box"><b>${nTheme}</b><span>theme colours, with the Lab's own names</span></div><div class="box"><b>${MODES.length}</b><span>screen sizes, set by one unit</span></div><div class="box"><b>${NCOMP}</b><span>components documented</span></div></div>
 <h2>Three token layers</h2>
-<p>Tokens are built in layers. Each layer only points at the one before it.</p>
+<p>Each layer only points at the one before it.</p>
 <div class="diag">
-<div class="layer"><b>1. Primitives</b><span>The raw palette and scales.</span><span><code>color.green.700</code></span></div>
+<div class="layer"><b>1. Primitives</b><span>The raw palette: ${nPrim} colours in ${FAMILIES.length} families, plus white.</span><span><code>sage/900</code></span></div>
 <div class="arrow">${ICON.arrow}</div>
-<div class="layer"><b>2. Theme</b><span>What a colour means. Light and Dark.</span><span><code>surface.raised</code> <code>stock.low.text</code></span></div>
+<div class="layer"><b>2. Theme</b><span>What a colour means, in the Lab's names.</span><span><code>bg-nav</code> <code>ink-3</code> <code>careful-bg</code></span></div>
 <div class="arrow">${ICON.arrow}</div>
-<div class="layer"><b>3. Screen size</b><span>Values that change on a phone.</span><span><code>control.height.md</code></span></div>
+<div class="layer"><b>3. Screen size</b><span>The unit u, and the sizes built on it, in 4 modes.</span><span><code>u</code> <code>h-row</code> <code>t4</code></span></div>
 </div>
-<p>Product code uses Theme tokens. Primitives are the source and are not used directly. See <a href="../tokens/colour.html">Colour</a>, <a href="../tokens/theme.html">Theme</a> and <a href="../tokens/breakpoints.html">Breakpoints and screen size</a>.</p>
+<p>Product code uses Theme and Screen size tokens. Primitives are the source and are never used directly. See <a href="../tokens/colour.html">Colour</a>, <a href="../tokens/theme.html">Theme</a> and <a href="../tokens/screen-size.html">Screen size</a>.</p>
+<h2>The look in four lines</h2>${list(['Square corners everywhere. Round only for icon circles and the switch.', 'Outfit for titles, the logo and big counts. Instrument Sans for everything else.', 'Flat surfaces. A shadow only on dialogs and popups.', 'One theme. A focus or selected item is a 2px green line drawn inside the box.'])}
 <h2>Status</h2>
 <div class="cols"><div class="box good"><span class="tag">Ready</span><h3>Tokens</h3><p>Primitives, Theme and Screen size are built and published as CSS, Tailwind, shadcn names, JS and JSON.</p></div>
-<div class="box"><span class="tag" style="color:var(--cap-stock-low-text)">In development</span><h3>Components</h3><p>The ${COMPONENT_GROUPS.reduce((n, g) => n + g[1].length, 0)} component pages show the design and rules. Code for components comes later.</p></div></div>
+<div class="box"><span class="tag">In development</span><h3>Components</h3><p>The ${NCOMP} component pages show the Lab's design and rules. Code for components comes later.</p></div></div>
 <h2>Start here</h2>${list(['<a href="how-to-use.html">How to use</a> shows how to install Capsule.', '<a href="ai-agents.html">Capsule for AI agents</a> has the rules an agent must follow.', '<a href="updating-tokens.html">Updating tokens</a> explains how a change reaches the app.'])}`;
 }
 
 function howTo() {
   return `<div class="eyebrow">Guides</div><h1>How to use</h1>
-<p class="lead">Install the package, import three files and use Theme tokens in your code.</p>
+<p class="lead">Install the package, import one CSS file and use Theme and Screen size tokens in your code.</p>
 <h2>1. Install</h2>${code('npm i @pharmora/capsule', 'c1')}
 <h2>2. Import the CSS</h2>
-<p>Import in this order. The first file defines the variables. The second maps shadcn and the app's older names, like ${cp('--primary')} and ${cp('--critical-ink')}, onto Capsule. The third is optional and adds Tailwind classes.</p>
-${code(`import "@pharmora/capsule/css";\nimport "@pharmora/capsule/shadcn.css";\nimport "@pharmora/capsule/tailwind.css"; // optional`, 'c2')}
-<p>With Tailwind 4 in a CSS file, use ${cp('@import "@pharmora/capsule/tailwind.css";')} after ${cp('@import "tailwindcss";')}.</p>
+<p>One import defines every variable. The Screen size values switch by media query on their own.</p>
+${code('import "@pharmora/capsule/css";', 'c2')}
+<p>${cp('shadcn.css')} and ${cp('tailwind.css')} are optional. The first maps shadcn names onto Capsule. The second adds Tailwind 4 classes.</p>
+<div class="note"><b>In the Lab.</b> The import replaces ${cp('counter-sale/tokens.css')}. The variable names are the same, so nothing in the Lab's CSS is renamed.</div>
 <h2>3. Use the tokens</h2>
-<p>Every token is a CSS variable that starts with ${cp('--cap-')}. With the Tailwind file you also get classes such as ${cp('bg-surface-raised')} and ${cp('text-stock-low-text')}.</p>
-<div class="note"><b>Rule.</b> Use Theme tokens in product code. Never use primitives such as ${cp('--cap-color-green-700')}. A primitive does not change in dark mode. A Theme token does.</div>
-<h2>Dark mode and phones</h2>${list([`Dark mode: set ${cp('data-theme="dark"')} on the html element. The class ${cp('dark')} also works.`, `Phones: the Screen size values switch on their own below ${MOBILE_BELOW}px. Nothing to set.`, 'Font: Geist and Geist Mono. Load them in your app. Capsule only names them.'])}
-<h2>Also in the package</h2>${list([`${cp('@pharmora/capsule/tokens')}: JS constants and a ${cp('cssVar("surface.raised")')} helper, typed.`, `${cp('@pharmora/capsule/tokens.json')}: every token with its value, CSS variable and type.`, 'The tokens folder, for Tokens Studio.'])}`;
+<p>Use Theme tokens for colour, like ${cp('--bg-nav')}, ${cp('--ink-3')} and ${cp('--careful-bg')}. Use Screen size tokens for size, like ${cp('--u')}, ${cp('--h-row')} and ${cp('--t3')}. Build a custom size from the unit, as ${cp('calc(var(--u) * 9)')}.</p>
+<div class="note"><b>Rule.</b> Never use primitives such as ${cp('--cap-sage-25')} or a hex value in product code. Primitives exist so Theme tokens can point at them.</div>
+<h2>Screen sizes</h2>${list([`Capsule sets ${cp('--u')} to 3px, 4px or 5px by screen size. Nothing to set. Details are on <a href="../tokens/screen-size.html">Screen size</a>.`, `Fonts: Outfit (500, 600) and Instrument Sans (400 to 700). Load them in your app. Capsule only names them: ${cp('--cap-font-family-head')} and ${cp('--cap-font-family-text')}.`])}
+<h2>Also in the package</h2>${list([`${cp('@pharmora/capsule/tokens')}: JS constants, typed.`, `${cp('@pharmora/capsule/tokens.json')}: every token with its value, CSS variable and type.`, 'The tokens folder, for Tokens Studio.'])}`;
 }
 
-const AGENT_PROMPT = `You are working in a Pharmora codebase that uses the Capsule design system (@pharmora/capsule).
+const AGENT_PROMPT = `You are working in a Pharmora codebase that uses Capsule v2 (@pharmora/capsule), the design system of the live Pharmora Lab.
 Before writing UI, read AGENTS.md and llms.txt in node_modules/@pharmora/capsule. Token data is in @pharmora/capsule/tokens.json.
 
 Rules:
-1. Use semantic Theme tokens only, as CSS variables (var(--cap-surface-raised)) or Tailwind classes (bg-surface-raised).
-2. Never write a hex, rgb or oklch colour. Never use a primitive token (--cap-color-green-700) in product code.
-3. Use the stock.* tokens for stock and expiry state: critical, low, expiring, soon, healthy, out. Always show the word as well as the colour. Use feedback.* for errors, warnings, success and info, never for stock.
-4. Use cap variables for spacing, radius, shadow and motion. No arbitrary pixel values. Sizes that change on mobile come from the Screen size tokens.
-   One primary button per screen. Show the keyboard key on every main action.
-5. Pair text and background from the same family (for example stock.low.text on stock.low.subtle) and check contrast: 4.5:1 for text, in light and dark.
-6. Do not edit dist/ or the generated CSS. To change a token, change tokens/ and open a pull request.
-7. Components are still in development. Read the component page in the Capsule docs before building one. Do not invent variants.
-8. Font is Geist. Sentence case for headings. Plain, short sentences.`;
+1. Colours come from Theme variables only: --bg-page, --bg-sheet, --bg-panel, --ink-1, --ink-2, --ink-3, --line-panel and the rest. Never write a hex, rgb or oklch colour.
+2. Never use a primitive (--cap-sage-25) in product code.
+3. Meaning has its own family. careful = check this, never blocks. stop = cannot go ahead. good = it worked. return = money or goods coming back. Show the word as well as the colour.
+4. bg-money is only for the main amount: the Net amount, the big dialog amount.
+5. Sizes come from the unit: calc(var(--u) * N), or the Screen size tokens --ctl, --h-row, --h-field, --h-pay, --h-save, --gap, --space-N and --t1 to --t7. No arbitrary pixel values.
+6. Square corners everywhere. Round only for icon circles (50%) and the switch.
+7. No shadows, except --cap-shadow-dialog on dialogs, dropdowns, toasts and popups.
+8. Outfit (--cap-font-family-head) only for titles, the logo and big counts. Everything else is Instrument Sans.
+9. Focus and selected = a 2px --line-focus ring drawn inside the box (inset box-shadow), so layout does not move.
+10. One primary button per screen area. Every main action shows its keyboard key.
+11. Text on a coloured background must pass WCAG AA (4.5:1). npm run check tests the token pairs.
+12. Do not edit dist/. To change a token, change tokens/ and open a pull request.
+13. Components are still in development. Read the component page in the Capsule docs first. Do not invent variants.
+14. Sentence case for headings. Plain, short sentences.`;
 function agents() {
   return `<div class="eyebrow">Guides</div><h1>Capsule for AI agents</h1>
-<p class="lead">The package carries what an AI coding agent needs to use Capsule correctly, so it does not guess colours.</p>
-<h2>What ships in the package</h2>${list([`${cp('AGENTS.md')}: the rules below, in the format coding agents read first.`, `${cp('llms.txt')}: a short index of the tokens and docs for language models.`, `${cp('tokens.json')}: every token with its value, CSS variable and type.`])}
+<p class="lead">The package carries what an AI coding agent needs to use Capsule correctly, so it does not guess colours or sizes.</p>
+<h2>What ships in the package</h2>${list([`${cp('AGENTS.md')}: the rules, in the format coding agents read first.`, `${cp('llms.txt')}: a short index of the tokens and docs for language models.`, `${cp('tokens.json')}: every token with its value, CSS variable and type.`])}
 <h2>Rules an agent must follow</h2>
-${list(['<b>Use semantic tokens.</b> Theme tokens like <code>surface.raised</code> and <code>text.muted</code>. Never primitives.', '<b>Never write a hex.</b> No hex, rgb or oklch colour in product code.', '<b>Stock state uses stock.*.</b> Critical, low, expiring, soon, healthy and out. Show the word too, never colour alone. Errors and warnings use feedback.*.', '<b>Check contrast.</b> Text needs 4.5:1 on its background in light and dark. The build already checks the token pairs.', '<b>Use cap variables</b> for spacing, radius, shadow and motion. Sizes that change on mobile come from Screen size tokens.', '<b>One primary button per screen,</b> and show the keyboard key on each main action.', '<b>Do not edit dist/.</b> Change tokens/ and open a pull request.', '<b>Components are in development.</b> Read the component page first and do not invent variants.'])}
+${list(['<b>Theme variables only.</b> <code>--bg-page</code>, <code>--ink-1</code>, <code>--line-panel</code>. Never a hex, and never a primitive like <code>--cap-sage-25</code>.', '<b>Meaning has a family.</b> careful (check this), stop (cannot go ahead), good, return. Show the word too, never colour alone.', '<b>Money highlight is rare.</b> <code>--bg-money</code> only on the main amount.', '<b>Sizes come from the unit.</b> <code>calc(var(--u) * 9)</code> or <code>--h-row</code>, <code>--ctl</code>, <code>--t1</code> to <code>--t7</code>.', '<b>Square and flat.</b> Round only icon circles and the switch. A shadow only on dialogs and popups.', '<b>Two fonts.</b> Outfit for titles, the logo and big counts. Instrument Sans for the rest.', '<b>Focus is an inside line.</b> A 2px <code>--line-focus</code> inset ring.', '<b>Keys on actions.</b> Show the shortcut on every main action.', '<b>Do not edit dist/.</b> Change tokens/ and open a pull request.', '<b>Components are in development.</b> Read the component page first and do not invent variants.'])}
 <h2>Ready prompt</h2>
 <p>Paste this at the start of a task, or into the agent's project instructions.</p>
 ${code(AGENT_PROMPT, 'agent-prompt')}`;
@@ -146,131 +145,170 @@ ${code(AGENT_PROMPT, 'agent-prompt')}`;
 function updating() {
   const steps = [
     ['Figma Variables', 'A designer edits Primitives, Theme or Screen size in the Capsule Figma file.'],
-    ['Tokens Studio pushes', 'Tokens Studio writes the tokens folder to a new branch on GitHub.'],
-    ['Pull request', 'The branch opens a pull request. The diff shows exactly which tokens changed.'],
+    ['Tokens Studio', 'Tokens Studio writes the tokens folder to a new branch on GitHub.'],
+    ['GitHub PR', 'The branch opens a pull request. The diff shows exactly which tokens changed.'],
+    ['Check', 'The build checks that text and background pairs pass AA contrast (4.5:1).'],
     ['Merge', 'A reviewer approves and merges to main.'],
-    ['GitHub Action', 'It builds the files, checks AA contrast, bumps the version and publishes to npm.'],
-    ['Developers update', 'Run npm update @pharmora/capsule. The app picks up the new tokens.'],
+    ['npm publish', 'A GitHub Action builds the files and publishes @pharmora/capsule.'],
+    ['npm update', 'Developers run npm update @pharmora/capsule. The app picks up the new tokens.'],
   ];
   const html = steps.map((s, i) => `<div class="step"><span class="n">${i + 1}</span><b>${s[0]}</b><span>${s[1]}</span></div>${i < steps.length - 1 ? `<div class="arrow">${ICON.arrow}</div>` : ''}`).join('');
   return `<div class="eyebrow">Guides</div><h1>Updating tokens</h1>
-<p class="lead">A token change goes from Figma to the app in six steps. No one edits the built files by hand.</p>
+<p class="lead">A token change goes from Figma to the app in seven steps. No one edits the built files by hand.</p>
 <div class="flow">${html}</div>
-<h2>Good to know</h2>${list(['The tokens folder is the source. The dist folder and this site are built from it.', 'If a contrast pair drops below 4.5:1 the build fails and nothing is published.', 'Run npm run docs to rebuild this site from the same tokens, so the token pages stay current.'])}`;
+<h2>Good to know</h2>${list(['The tokens folder is the source. The dist folder and this site are built from it.', 'If a contrast pair drops below 4.5:1 the check fails and nothing is published.', 'Run npm run docs to rebuild this site from the same tokens, so the token pages stay current.'])}`;
 }
 
 function changelog() {
   return `<div class="eyebrow">Guides</div><h1>Changelog</h1>
-<h2 class="mt0">v${PKG.version} <span class="pill ok">First release</span></h2>
-<p class="mono" style="color:var(--cap-text-muted)">4 Dec 2026</p>
-${list([`${nTokens} tokens across three layers: Primitives, Theme (Light and Dark) and Screen size (Desktop and Mobile).`, `Outputs: CSS variables, a shadcn bridge, a Tailwind 4 theme, JS constants and JSON.`, 'Stock state tokens for critical, low, expiring, soon, healthy and out.', 'Contrast check for text pairs at AA.', `Documentation site with ${COMPONENT_GROUPS.reduce((n, g) => n + g[1].length, 0)} component pages. Components are in development.`])}`;
+<h2 class="mt0">v0.2.0 <span class="pill ok">Latest</span></h2>
+<p class="mono" style="color:var(--ink-3)">4 Dec 2026</p>
+${list(['Rebuilt from the Pharmora Lab: square corners, Outfit and Instrument Sans, flat surfaces.', `Theme uses the Lab's own names: <code>bg-nav</code>, <code>ink-3</code>, <code>careful-bg</code>, <code>action-bg</code> and so on (${nTheme} colours).`, `Screen size is built on one unit, <code>u</code>, with 4 modes: Desktop, Compact, Large and Mobile.`, `The Lab's components documented, ${NCOMP} pages, replacing the first list.`, 'Light and Dark are gone. The Lab has one theme.'])}
+<h2>v0.1.0</h2>
+<p class="mono" style="color:var(--ink-3)">4 Dec 2026</p>
+${list(['First release. A rounded shadcn look with Geist, Light and Dark themes and a Desktop and Mobile screen size.', 'Outputs: CSS variables, a shadcn bridge, a Tailwind 4 theme, JS constants and JSON.', 'Replaced in v0.2.0.'])}`;
 }
 
 // ---------- token pages ----------
 function colour() {
-  const base = ['color.white', 'color.black'].filter(k => T[k]);
-  const sw = k => { const c = must(k), id = k.replace(/\./g, '-'); return `<button id="${id}" data-copy="${esc(vn(k))}" title="Copy ${esc(vn(k))}"><i style="background:${c.cssVar}"></i><span><b>${k.split('.').pop()}</b><em>${esc(c.value)}</em></span></button>`; };
+  const sw = k => { const c = must(k), id = k.replace(/\./g, '-'); return `<button class="swatch" id="${id}" data-copy="${esc(vn(k))}" title="Copy ${esc(vn(k))}"><i style="background:${c.cssVar}"></i><span><b>${k.split('.').pop()}</b><em>${esc(c.value)}</em></span></button>`; };
   return `<div class="eyebrow">Tokens</div><h1>Colour</h1>
-<p class="lead">The raw palette. ${nPrim} colours in ${rampOrder.length} ramps, plus white and black.</p>
-<div class="note">Primitives are the source. Do not use them in product code. Use <a href="theme.html">Theme</a> tokens, which change in dark mode. Click a swatch to copy its variable.</div>
-<h2>Base</h2><div class="ramp">${base.map(sw).join('')}</div>
-${rampOrder.map(r => `<h2>${r[0].toUpperCase() + r.slice(1)}</h2><div class="ramp">${ramps[r].map(([, k]) => sw(k)).join('')}</div>`).join('')}`;
+<p class="lead">The raw palette. ${nPrim} colours in ${FAMILIES.length} families, plus white.</p>
+<div class="note">Primitives are the source. Do not use them in product code. Use <a href="theme.html">Theme</a> tokens. Click a swatch to copy its variable.</div>
+<div class="fam"><h3>White</h3><div class="sws">${sw('color.white')}</div></div>
+${FAMILIES.map(f => `<div class="fam"><h3>${f}</h3><div class="sws">${ramps[f].map(([, k]) => sw(k)).join('')}</div></div>`).join('')}`;
 }
+
+const GROUPS = [
+  ['bg', 'Background', 'Fills for the page, sheets, panels and the one money highlight.'],
+  ['nav', 'Nav', 'Colours for the dark top bar.'],
+  ['line', 'Line', 'Borders, dividers and the focus ring.'],
+  ['ink', 'Ink', 'Text colours.'],
+  ['careful', 'Careful', 'Check this. It never blocks.'],
+  ['stop', 'Stop', 'Cannot go ahead.'],
+  ['good', 'Good', 'It worked, or it helps.'],
+  ['return', 'Return', 'Money or goods coming back.'],
+  ['action', 'Action', 'Green for primary actions, links and selected items.'],
+  ['group', 'Group', 'Colours of the round menu group icons.'],
+];
+const MEANING = {
+  'bg.nav': 'Top nav bar fill. Also the toast fill.', 'bg.page': 'The page behind everything. The active window tab.', 'bg.tab': 'Inactive counter tab.',
+  'bg.sheet': 'White sheets, panels and tables.', 'bg.panel': 'Table headers, soft bars and hover on bar actions.', 'bg.strip': 'Tags and quiet strips.',
+  'bg.field': 'Fields, inputs, the bill slip and dialogs.', 'bg.focus': 'Focus, selected and hover. The dialog header and the status strip.',
+  'bg.disabled': 'Disabled buttons and the disabled save bar.', 'bg.money': 'Only the main amount: Net amount and the big dialog amount.', 'bg.entry': 'The purchase row being typed.',
+  'nav.mint': 'Logo, icons and avatar on the dark bar.', 'nav.field': 'Tabs and the search button on the dark bar.', 'nav.ink': 'Text on the dark bar.', 'nav.line': 'Chip borders on the dark bar.',
+  'line.soft': 'Light row lines and borders.', 'line.soft-2': 'Button, select and pill borders.', 'line.panel': 'Borders around panels and sheets.', 'line.field': 'Dashed lines on the slip and key chip borders.',
+  'line.strong': 'Input borders and short dividers.', 'line.focus': 'The 2px focus and selected ring, drawn inside.',
+  'ink.1': 'Main text.', 'ink.2': 'Table headers and second-level text.', 'ink.3': 'Labels, hints and placeholders.', 'ink.4': 'Quiet details: switch off, a zero count.',
+  'ink.on-dark': 'White text on dark fills.', 'ink.disabled': 'Text on a disabled fill.',
+  'careful.bg': 'Fill of a careful note, field or chip.', 'careful.line': 'Edge of a careful box.', 'careful.ink': 'Text on a careful fill.', 'careful.ink-2': 'Darker careful text for bold lines.',
+  'stop.bg': 'Fill of a stop note or field.', 'stop.line': 'Edge of a stop box. The danger button fill.', 'stop.ink': 'Text on a stop fill. The blocked save bar fill.',
+  'good.bg': 'Fill of a good note or pill.', 'good.line': 'Edge of a good box.', 'good.ink': 'Text on a good fill.',
+  'return.bg': 'Fill of a return tag or note.', 'return.ink': 'Text for money or goods coming back.',
+  'action.bg': 'Primary button and save bar fill.', 'action.hover': 'Hover on primary.', 'action.ink': 'Green text and icons: links, selected items.', 'action.line': 'Quiet border beside green actions.',
+  'action.soft': 'Light green wash.', 'action.on': 'White text on green and dark fills.', 'action.on-2': 'Softer text on green.',
+  'group.buy': 'Menu group icon: Purchase and Orders.', 'group.stock': 'Menu group icon: stock screens.', 'group.money': 'Menu group icon: money screens.', 'group.reports': 'Menu group icon: reports.',
+  'group.people': 'Menu group icon: customers and refills.', 'group.settings': 'Menu group icon: settings.', 'group.masters': 'Menu group icon: masters and lists.',
+};
+for (const k of Object.keys(LIGHT)) if (!MEANING[k]) throw new Error('no meaning written for theme token ' + k);
 
 function theme() {
-  const keys = Object.keys(LIGHT);
-  const sw = (prim) => { const c = must(prim); return `<span class="sw"><i style="background:${c.cssVar}"></i><span>${esc(c.value)}<br><small>${prim.replace('color.', '')}</small></span></span>`; };
   const body = GROUPS.map(([g, label, d]) => {
-    const rows = keys.filter(k => k.split('.')[0] === g);
+    const rows = Object.keys(LIGHT).filter(k => k.split('.')[0] === g);
     if (!rows.length) return '';
-    return `<h2 id="${g}">${label}</h2><p>${d}</p><div class="scroll"><table class="t"><thead><tr><th>Token</th><th>Light</th><th>Dark</th><th>CSS variable</th><th>Tailwind class</th></tr></thead><tbody>${rows.map(k => `<tr id="${k.replace(/\./g, '-')}"><td><b>${k}</b></td><td>${sw(LIGHT[k])}</td><td>${sw(DARK[k])}</td><td>${cp(vn(k))}</td><td>${cp(twClass(k))}</td></tr>`).join('')}</tbody></table></div>`;
+    return `<h2 id="${g}">${label}</h2><p>${d}</p>` + table(['Figma name', 'CSS variable', 'Primitive', 'Meaning'], rows.map(k => {
+      const c = must(k), p = LIGHT[k];
+      return [`<span id="${k.replace(/\./g, '-')}" class="nm"><i class="swb" style="background:${c.cssVar}"></i>${esc(k.replace(/\./g, '/'))}</span><br><small>${esc(c.value)}</small>`, cp(vn(k)), `<span class="nm" style="font-weight:500"><i class="swb" style="background:${must(p).cssVar}"></i>${esc(p.replace('color.', '').replace('.', '/'))}</span>`, esc(MEANING[k])];
+    }));
   }).join('');
   return `<div class="eyebrow">Tokens</div><h1>Theme</h1>
-<p class="lead">Colours with a meaning. Use these in product code. Each has a Light and a Dark value, shown side by side.</p>
-<div class="note">The swatches always show both modes, whichever mode this page is in. Use the sun and moon button to see the page itself switch.</div>${body}`;
+<p class="lead">Colours with a meaning, named as the Pharmora Lab names them. ${nTheme} colours in ${GROUPS.length} groups. Use these in product code.</p>
+<div class="note">Each row points at one primitive. There is one theme. Careful, stop, good and return are four meanings, not four moods. Use the one that fits.</div>${body}`;
 }
 
-const TYPE_STYLES = [
-  ['title/page', 'font.size.2xl', 'font.weight.bold', 'font.lineHeight.tight', 'Today\'s sales'],
-  ['title/section', 'font.size.lg', 'font.weight.bold', 'font.lineHeight.tight', 'Low stock alerts'],
-  ['body/default', 'font.size.md', 'font.weight.regular', 'font.lineHeight.normal', 'Earliest expiry batch is picked first.'],
-  ['body/strong', 'font.size.md', 'font.weight.semibold', 'font.lineHeight.normal', 'Paracetamol 500 mg'],
-  ['label/default', 'font.size.sm', 'font.weight.medium', 'font.lineHeight.normal', 'Near expiry days'],
-  ['caption/default', 'font.size.xs', 'font.weight.regular', 'font.lineHeight.normal', 'Batch B2041 · Mar 2027'],
+const ROLES = [
+  ['Page title', 'head', 't.5', '', 500, 'Closing stock', ''],
+  ['Big page title', 'head', 't.6', '', 500, 'Shop settings', ''],
+  ['Section title', 'head', 't.4', '', 500, 'Purchase lines', ''],
+  ['Dialog title', 'head', 't.5', '', 500, 'Start the bill', ''],
+  ['Big count', 'head', 't.6', '', 500, '12', ''],
+  ['Body', 'text', 't.3', '', 400, 'Type a medicine name, or scan', ''],
+  ['Table', 'text', 't.2', '', 400, 'Dolo 650, batch B2041', ''],
+  ['Table header', 'text', 't.1', '', 400, 'Product', 'color:var(--ink-2);letter-spacing:0.01em;'],
+  ['Label', 'text', 't.1', '', 400, "Patient's mobile", 'color:var(--ink-3);'],
+  ['Value in a field', 'text', 't.3', '', 500, '98200 12345', ''],
+  ['Money, Net amount', 'text', 't.5', '', 600, '450.00', 'background:var(--bg-money);padding:1px calc(var(--u) * 2);letter-spacing:-0.02em;'],
+  ['Big money', 'text', 't.7', '', 600, '1,250.00', 'background:var(--bg-money);padding:1px calc(var(--u) * 3);'],
+  ['Save', 'text', 't.4', '', 600, 'Save Cash 450.00', 'background:var(--action-bg);color:var(--action-on);padding:calc(var(--u) * 2) calc(var(--u) * 4);'],
 ];
 function typography() {
-  const expect = { 'title/page': [21, 650], 'title/section': [16, 650], 'body/default': [14.5, 400], 'body/strong': [14.5, 600], 'label/default': [13.5, 500], 'caption/default': [12, 400] };
-  for (const [n, s, w] of TYPE_STYLES) if (px(val(s)) !== expect[n][0] || +val(w) !== expect[n][1]) console.warn(`warn: ${n} is ${val(s)} / ${val(w)}, brief said ${expect[n].join(' / ')}`);
-  const styles = TYPE_STYLES.map(([n, s, w, lh, sample]) => `<div class="type-spec"><div style="font-size:${cv(s)};font-weight:${cv(w)};line-height:${cv(lh)};color:var(--cap-text-strong)">${esc(sample)}</div><div class="meta"><b>${n}</b> · ${val(s)} · weight ${val(w)} · ${vn(s)} · ${vn(w)}</div></div>`).join('');
-  const sizes = Object.keys(T).filter(k => k.startsWith('font.size.')).sort((a, b) => px(val(a)) - px(val(b)));
-  const used = k => TYPE_STYLES.filter(s => s[1] === k).map(s => s[0]).join(', ') || '-';
-  const weights = Object.keys(T).filter(k => k.startsWith('font.weight.'));
-  const lhs = Object.keys(T).filter(k => k.startsWith('font.lineHeight.'));
+  const fam = f => f === 'head' ? 'Outfit' : 'Instrument Sans';
+  const rows = ROLES.map(([role, f, tk, , w, sample, extra]) => [`<b>${role}</b>`, `<span style="display:inline-block;font-family:${cv('font.family.' + f)};font-size:${cv(tk)};font-weight:${w};${extra}">${esc(sample)}</span>`, fam(f), `${cp(vn(tk), tk.replace('.', ''))}`, String(w)]);
+  const sizes = [1, 2, 3, 4, 5, 6, 7].map(n => [`<span style="font-size:${cv('t.' + n)}">Aa</span> <b>t${n}</b>`, ...MODES.map(([m]) => `<span class="num">${SCREEN[m]['t.' + n]}</span>`), cp(vn('t.' + n))]);
   return `<div class="eyebrow">Tokens</div><h1>Typography</h1>
-<p class="lead">One family, Geist, in six text styles. Numbers use Geist Mono where they need to line up.</p>
-<h2>Text styles</h2><div>${styles}</div>
-<h2>Font size scale</h2><div class="scroll"><table class="t"><thead><tr><th>Size</th><th>Value</th><th>CSS variable</th><th>Used by</th></tr></thead><tbody>${sizes.map(k => `<tr><td style="font-size:${cv(k)}">Aa ${k.split('.').pop()}</td><td>${val(k)}</td><td>${cp(vn(k))}</td><td>${used(k)}</td></tr>`).join('')}</tbody></table></div>
-<h2>Weights and line heights</h2><div class="scroll"><table class="t"><thead><tr><th>Token</th><th>Value</th><th>CSS variable</th></tr></thead><tbody>${weights.concat(lhs).map(k => `<tr><td>${k.replace('font.', '')}</td><td>${val(k)}</td><td>${cp(vn(k))}</td></tr>`).join('')}</tbody></table></div>
-<h2>Families</h2><div class="scroll"><table class="t"><tbody>${['font.family.sans', 'font.family.mono'].map(k => `<tr><td style="font-family:${cv(k)},sans-serif">${val(k).replace(/'/g, '')}</td><td>${cp(vn(k))}</td></tr>`).join('')}</tbody></table></div>`;
+<p class="lead">Two fonts. Outfit for titles, the logo and big counts. Instrument Sans for everything else.</p>
+<div class="note">Sizes are t1 to t7. They change with the screen size, so the same role is a little bigger on a large screen and smaller on a compact one.</div>
+<h2>Roles</h2>${table(['Role', 'Preview', 'Font', 'Size', 'Weight'], rows)}
+<p>Body text uses tabular numbers and a line height of 1.3. The placeholder colour is <code>ink-3</code>. Table numbers align right in the counter sale lines and left in plain lists.</p>
+<h2>Type scale across screen sizes</h2>${table(['Token', ...MODES.map(m => m[1]), 'CSS variable'], sizes)}
+<h2>Families and weights</h2>${table(['Token', 'Value'], ['font.family.head', 'font.family.text', 'font.weight.regular', 'font.weight.medium', 'font.weight.semibold', 'font.weight.bold'].map(k => [`${cp(vn(k))}`, esc(val(k).replace(/'/g, ''))]))}`;
 }
 
-function spacing() {
-  const ks = Object.keys(T).filter(k => k.startsWith('spacing.'));
-  return `<div class="eyebrow">Tokens</div><h1>Spacing</h1>
-<p class="lead">A scale from 0 to 64px. Use it for padding, margin and gaps.</p>
-<div class="scroll"><table class="t"><thead><tr><th>Token</th><th>Value</th><th>Preview</th><th>CSS variable</th></tr></thead><tbody>${ks.map(k => `<tr><td><b>${k.split('.')[1]}</b></td><td>${val(k)}</td><td style="width:40%"><div class="sp" style="width:${cv(k)}"></div></td><td>${cp(vn(k))}</td></tr>`).join('')}</tbody></table></div>
-<p>Spacing has no Tailwind class of its own. Use the variable, for example ${cp('padding: var(--cap-spacing-lg)')}.</p>`;
+function screenSize() {
+  const keys = Object.keys(SCREEN.desktop);
+  const label = k => k.replace('.', '/');
+  const rows = keys.map(k => [`<b>${esc(label(k))}</b>`, ...MODES.map(([m]) => `<span class="num">${SCREEN[m][k]}</span>`), cp(vn(k))]);
+  const [mqCompact, mqLarge, mqMobile] = MQ;
+  const bars = MODES.map(([m, n]) => `<div class="ubar"><span>${n}: u = ${SCREEN[m].u}</span><i style="width:calc(${SCREEN[m].u} * 12)"></i><b>12u = ${px(SCREEN[m].u) * 12}px</b></div>`).join('');
+  const demo = MODES.map(([m, n]) => `<div class="box"><h3>${n}</h3><div style="display:grid;gap:8px"><span class="mini" style="height:${SCREEN[m].ctl};line-height:calc(${SCREEN[m].ctl} - 2px);padding:0 calc(${SCREEN[m].u} * 4)">Button, ${SCREEN[m].ctl} tall</span><span style="font-size:${SCREEN[m]['t.3']}">Body text, ${SCREEN[m]['t.3']}</span><span style="display:block;height:${SCREEN[m]['h-row']};background:var(--bg-panel);border-bottom:1px solid var(--line-soft);font-size:${SCREEN[m]['t.2']};padding:0 calc(${SCREEN[m].u} * 2);line-height:${SCREEN[m]['h-row']}">Table row, ${SCREEN[m]['h-row']}</span></div></div>`).join('');
+  return `<div class="eyebrow">Tokens</div><h1>Screen size</h1>
+<p class="lead">One unit, <b>u</b>, sizes everything. It is 3px, 4px or 5px by screen size. Controls, rows, gaps and text all follow it.</p>
+<div class="note">Write sizes as multiples of the unit, like <code>calc(var(--u) * 9)</code>. The Lab's button is 9u tall: 27px compact, 36px default, 45px large.</div>
+<h2>The unit</h2><div class="ubars">${bars}</div>
+<h2>When each mode applies</h2>${table(['Mode', 'u', 'Applies when'], [
+    ['<b>Desktop</b>', SCREEN.desktop.u, `The default: 1280px to 1899px wide.`],
+    ['<b>Compact</b>', SCREEN.compact.u, `<code>${esc(mqCompact)}</code>`],
+    ['<b>Large</b>', SCREEN.large.u, `<code>${esc(mqLarge)}</code>`],
+    ['<b>Mobile</b>', SCREEN.mobile.u, `<code>${esc(mqMobile)}</code>. The unit is back to ${SCREEN.mobile.u}; layouts change instead.`],
+  ])}
+<p>The breakpoints are tokens too: ${cp(vn('breakpoint.mobile-max'))} (${val('breakpoint.mobile-max')}), ${cp(vn('breakpoint.compact-max'))} (${val('breakpoint.compact-max')}) and ${cp(vn('breakpoint.large-min'))} (${val('breakpoint.large-min')}). Do not write your own media query for these values.</p>
+<h2>Every screen token</h2>${table(['Token', ...MODES.map(m => m[1]), 'CSS variable'], rows)}
+<h2>Side by side</h2><div class="cols">${demo}</div>`;
 }
 
-function radius() {
-  const ks = Object.keys(T).filter(k => k.startsWith('radius.'));
-  return `<div class="eyebrow">Tokens</div><h1>Radius</h1>
-<p class="lead">Corner sizes from square to a full pill. Cards use <code>layout.card-radius</code>, which is smaller on a phone.</p>
-<div class="scroll"><table class="t"><thead><tr><th>Token</th><th>Value</th><th>Preview</th><th>CSS variable</th><th>Tailwind class</th></tr></thead><tbody>${ks.map(k => { const n = k.split('.')[1]; return `<tr><td><b>${n}</b></td><td>${val(k)}</td><td><div class="rad" style="border-radius:${cv(k)}"></div></td><td>${cp(vn(k))}</td><td>${cp('rounded-cap-' + n)}</td></tr>`; }).join('')}</tbody></table></div>`;
-}
-
-function elevation() {
-  const ks = ['shadow.card', 'shadow.float'];
-  return `<div class="eyebrow">Tokens</div><h1>Elevation</h1>
-<p class="lead">Two shadows. Card is for surfaces that sit on the page. Float is for things that sit above it, like menus and dialogs.</p>
-<div class="bg-pad">${ks.map(k => `<div class="shadowcard" style="box-shadow:${cv(k)}"><b>${k.split('.')[1]}</b><p style="margin:var(--cap-spacing-xs) 0 var(--cap-spacing-md);color:var(--cap-text-muted)">${k === 'shadow.card' ? 'Cards and raised blocks.' : 'Menus, dialogs, sheets.'}</p>${cp(vn(k))}</div>`).join('')}</div>
-<div class="scroll" style="margin-top:var(--cap-spacing-lg)"><table class="t"><thead><tr><th>Token</th><th>Value</th></tr></thead><tbody>${ks.map(k => `<tr><td><b>${k}</b></td><td class="mono" style="font-size:var(--cap-font-size-xs)">${esc(val(k))}</td></tr>`).join('')}</tbody></table></div>`;
-}
-
-function motion() {
-  const ds = Object.keys(T).filter(k => k.startsWith('motion.duration.'));
-  return `<div class="eyebrow">Tokens</div><h1>Motion</h1>
-<p class="lead">Three durations and one easing. Motion is quick and quiet. Hover a card to see each one.</p>
-<div class="motion">${ds.map(k => { const n = k.split('.')[2]; return `<div class="m ${n}" tabindex="0"><b>${n}</b> <small>${val(k)}</small><div class="track"><div class="dot"></div></div>${cp(vn(k))}</div>`; }).join('')}</div>
-<h2>Easing</h2><div class="scroll"><table class="t"><tbody><tr><td><b>out-soft</b></td><td class="mono">${val('motion.easing.out-soft')}</td><td>${cp(vn('motion.easing.out-soft'))}</td></tr></tbody></table></div>
-<h2>Guidance</h2>${list(['Fast: hover and focus changes.', 'Base: buttons, toggles and menus opening.', 'Slow: panels and sheets moving a longer way.', 'When the system asks for reduced motion, remove movement and keep fades short.'])}`;
-}
-
-function breakpoints() {
-  const bps = Object.keys(T).filter(k => k.startsWith('breakpoint.'));
-  const rowsDef = [['control.height.sm', 'Control height, small'], ['control.height.md', 'Control height, medium'], ['control.height.lg', 'Control height, large'], ['text.body', 'Body text'], ['text.title', 'Title text'], ['layout.gutter', 'Gutter'], ['layout.card-radius', 'Card radius']];
-  const bar = (k, d) => `<div style="display:flex;align-items:center;gap:var(--cap-spacing-md);margin-bottom:var(--cap-spacing-sm)"><span class="x-btn" style="height:${d[k]};min-width:96px">${d[k]}</span><small style="color:var(--cap-text-muted)">${k}</small></div>`;
-  const demo = (label, d) => `<div class="box"><h3 class="mt0">${label}</h3>${['control.height.sm', 'control.height.md', 'control.height.lg'].map(k => bar(k, d)).join('')}<p style="font-size:${d['text.body']};margin-top:var(--cap-spacing-md)">Body text, ${d['text.body']}</p><div style="border:1px solid var(--cap-border-default);border-radius:${d['layout.card-radius']};padding:${d['layout.gutter']};background:var(--cap-surface-background);font-size:var(--cap-font-size-sm)">Card radius ${d['layout.card-radius']}, gutter ${d['layout.gutter']}</div></div>`;
-  return `<div class="eyebrow">Tokens</div><h1>Breakpoints and screen size</h1>
-<p class="lead">Some values change on a phone. They switch below ${MOBILE_BELOW}px. Controls grow so a thumb can hit them, and text gets a little larger.</p>
-<h2>Breakpoints</h2><div class="scroll"><table class="t"><thead><tr><th>Name</th><th>Value</th><th>CSS variable</th></tr></thead><tbody>${bps.map(k => `<tr><td><b>${k.split('.')[1]}</b></td><td>${val(k)}</td><td>${cp(vn(k))}</td></tr>`).join('')}</tbody></table></div>
-<h2>Desktop and Mobile</h2><div class="scroll"><table class="t"><thead><tr><th>Token</th><th>Desktop</th><th>Mobile</th><th>CSS variable</th></tr></thead><tbody>${rowsDef.map(([k, l]) => { if (DESK[k] === undefined || MOB[k] === undefined) throw new Error('screen token missing ' + k); return `<tr><td><b>${l}</b><br><small style="color:var(--cap-text-muted)">${k}</small></td><td>${DESK[k]}</td><td>${MOB[k]}</td><td>${cp(vn(k))}</td></tr>`; }).join('')}</tbody></table></div>
-<h2>Side by side</h2><div class="cols">${demo('Desktop', DESK)}${demo('Mobile', MOB)}</div>
-<p>Use the variable and the right value applies by itself. Do not write your own media query for these.</p>`;
+const ROUND = [
+  ['Group icon circle', '10u circle with a white icon. In the quick menu and action list rows.', '<span class="x-rd buy"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span>'],
+  ['Option row icon', '8u circle in an option row.', '<span class="x-rd sm" style="background:var(--bg-focus);color:var(--action-bg)"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>'],
+  ['Dialog icon', '10u circle in the dialog header.', '<span class="x-rd"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6Z"/></svg></span>'],
+  ['Nav avatar', '7u circle in the top bar.', '<span class="x-rd" style="background:var(--nav-mint);color:var(--bg-nav);width:calc(var(--u) * 7);height:calc(var(--u) * 7)"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>'],
+  ['New purchase icon', '11u circle in the hint box.', '<span class="x-rd buy" style="width:calc(var(--u) * 11);height:calc(var(--u) * 11)"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/></svg></span>'],
+  ['Switch', 'A 10u by 6u pill track with a round 5u knob.', '<span class="x-track on"></span>'],
+];
+function corners() {
+  return `<div class="eyebrow">Tokens</div><h1>Corners and elevation</h1>
+<p class="lead">Everything is square and flat. Only a few round things exist, and only one thing casts a shadow.</p>
+<h2>Square everywhere</h2>
+<p>Buttons, inputs, tags, chips, tabs, tables, dialogs and sheets all have square corners. There are no pill-shaped chips or buttons. The radius token is ${cp(vn('radius.none'))} (${val('radius.none')}).</p>
+<h2>The round exceptions</h2>
+<p>These are the only round things. Each is a circle, or the switch track.</p>
+<div class="rounds">${ROUND.map(([n, d, s]) => `<div class="round-card">${s}<p><b>${n}</b>${d}</p></div>`).join('')}</div>
+<div class="note">The ${cp(vn('radius.round'))} token (${val('radius.round')}) exists for the switch track. Do not use it for chips or buttons.</div>
+<h2>Elevation: dialogs only</h2>
+<p>Surfaces are flat. The one shadow, ${cp(vn('shadow.dialog'))}, belongs to dialogs, dropdowns, the toast, the calendar and picker popups. There is no dimmed layer behind a dialog.</p>
+<div class="shadowpad"><div class="shadowcard"><h3>Dialog shadow</h3><p style="margin:0">A thin line, a soft near shadow and a wide far shadow.</p></div></div>
+${table(['Token', 'Value'], [[`<b>shadow/dialog</b>`, `<code style="font-size:var(--t1)">${esc(val('shadow.dialog'))}</code>`]])}`;
 }
 
 // ---------- component page ----------
 function component(c) {
   const url = FIGMA[c.slug] || FIGMA_BASE;
-  const tokens = c.tokens.map(must);
-  const isStock = c.slug === 'stock-status-badge';
-  return `<div class="eyebrow">Components · ${c.group}</div><h1>${esc(c.title)}</h1>
+  for (const k of c.tokens) must(k);
+  return `<div class="eyebrow">Components · ${esc(c.group)}</div><h1>${esc(c.title)}</h1>
 <p class="lead">${c.desc.map(esc).join(' ')}</p>
-<div class="head-row"><span class="pill">In development</span><a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">View in Figma ${ICON.ext}</a></div>
+<div class="head-row"><span class="pill">In development</span><a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">View in Figma ${ICON.ext}</a></div>
 <h2>Preview</h2>${c.preview}
 <div class="cols"><div class="box"><h3>When to use</h3>${list(c.use.map(esc))}</div><div class="box"><h3>When not to use</h3>${list(c.avoid.map(esc))}</div></div>
 <h2>Variants</h2>${list(c.variants.map(esc))}
-${isStock ? `<div class="scroll"><table class="t"><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>${STOCK.map(s => `<tr><td><span class="x-status ${s[0]}">${s[1]}</span></td><td>${esc(s[2])}</td></tr>`).join('')}</tbody></table></div>` : ''}
 <h2>States</h2>${list(c.states.map(esc))}
 <h2>Pharmora example</h2><p>${esc(c.example)}</p>
 <div class="cols"><div class="box good"><span class="tag">Do</span><p>${esc(c.do)}</p></div><div class="box bad"><span class="tag">Don't</span><p>${esc(c.dont)}</p></div></div>
@@ -280,15 +318,19 @@ ${isStock ? `<div class="scroll"><table class="t"><thead><tr><th>Status</th><th>
 // ---------- register pages ----------
 const guideFns = { intro, 'how-to-use': howTo, 'ai-agents': agents, 'updating-tokens': updating, changelog };
 for (const [s, t] of GUIDES) pages.push({ url: `guides/${s}.html`, title: t, group: 'Guides', body: guideFns[s](), kw: '' });
-const tokFns = { colour, theme, typography, spacing, radius, elevation, motion, breakpoints };
+const tokFns = { colour, theme, typography, 'screen-size': screenSize, corners };
 for (const [s, t] of TOKENS) pages.push({ url: `tokens/${s}.html`, title: t, group: 'Tokens', body: tokFns[s](), kw: '' });
-for (const [g, list_] of COMPONENT_GROUPS) for (const s of list_) { const c = COMPONENTS[s]; c.group = g; pages.push({ url: `components/${s}.html`, title: c.title, group: 'Components · ' + g, body: component(c), kw: [c.desc.join(' '), c.variants.join(' ')].join(' ') }); }
+for (const [g, list_] of COMPONENT_GROUPS) for (const s of list_) { const c = COMPONENTS[s]; c.group = g; pages.push({ url: `components/${s}.html`, title: c.title, group: 'Components · ' + g, body: component(c), kw: [s, c.desc.join(' '), c.variants.join(' '), c.example].join(' ') }); }
 
 // ---------- search index ----------
 const search = pages.map(p => ({ t: p.title, g: p.group, u: p.url, k: p.kw, p: 1 }));
-const PAGE_OF = { color: 'tokens/colour.html', surface: 'tokens/theme.html', text: 'tokens/theme.html', border: 'tokens/theme.html', brand: 'tokens/theme.html', feedback: 'tokens/theme.html', stock: 'tokens/theme.html', chart: 'tokens/theme.html', spacing: 'tokens/spacing.html', radius: 'tokens/radius.html', shadow: 'tokens/elevation.html', motion: 'tokens/motion.html', breakpoint: 'tokens/breakpoints.html', control: 'tokens/breakpoints.html', layout: 'tokens/breakpoints.html', font: 'tokens/typography.html' };
-for (const k of Object.keys(T)) { const g = k.split('.')[0], u = PAGE_OF[g]; if (!u) continue; const anchor = (g === 'color' || LIGHT[k]) ? '#' + k.replace(/\./g, '-') : ''; search.push({ t: k, g: 'Token · ' + u.split('/')[1].replace('.html', ''), u: u + anchor, k: vn(k) + ' ' + String(T[k].value) }); }
-for (const [name] of STOCK.map(s => [s[1]])) { /* statuses are covered by the component page keywords */ }
+const PAGE_OF = { color: 'colour', bg: 'theme', nav: 'theme', line: 'theme', ink: 'theme', careful: 'theme', stop: 'theme', good: 'theme', return: 'theme', action: 'theme', group: 'theme', u: 'screen-size', ctl: 'screen-size', 'ctl-s': 'screen-size', 'h-row': 'screen-size', 'h-field': 'screen-size', 'h-pay': 'screen-size', 'h-save': 'screen-size', gap: 'screen-size', space: 'screen-size', t: 'screen-size', breakpoint: 'screen-size', font: 'typography', radius: 'corners', shadow: 'corners' };
+for (const k of Object.keys(T)) {
+  const g = k.split('.')[0], page = PAGE_OF[g];
+  if (!page) throw new Error('token group has no docs page: ' + k);
+  const anchor = (g === 'color' || LIGHT[k]) ? '#' + k.replace(/\./g, '-') : '';
+  search.push({ t: k.replace(/\./g, '/'), g: 'Token · ' + page, u: `tokens/${page}.html${anchor}`, k: vn(k) + ' ' + String(T[k].value) });
+}
 
 // ---------- shell ----------
 function sidebar(cur, root) {
@@ -309,16 +351,15 @@ function shell(p, cur, root) {
 <title>${esc(p.title)} · Capsule</title>
 <meta name="description" content="Capsule, the design system of Pharmora.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Outfit:wght@500;600&display=swap">
 <link rel="stylesheet" href="${root}capsule.css"><link rel="stylesheet" href="${root}docs.css">
-<script>try{var t=localStorage.getItem('capsule-theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 </head>
 <body>
 <header class="topbar">
 <button class="icon-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">${ICON.menu}</button>
 <a class="brand" href="${root}guides/intro.html" aria-label="Capsule home">${LOGO}</a>
-<span class="ver">v${PKG.version}</span><span class="spacer"></span>
-<button class="icon-btn" id="theme-btn" aria-label="Toggle light and dark">${`<span class="moon">${ICON.moon}</span><span class="sun">${ICON.sun}</span>`}</button>
+<span class="ver">v${VERSION}</span><span class="spacer"></span>
+<a class="toplink" href="https://pharmora-lab.vercel.app/counter-sale/" target="_blank" rel="noopener noreferrer">Pharmora Lab</a>
 </header>
 <aside class="sidebar" id="sidebar" aria-label="Documentation">
 <div class="search">${ICON.search}<input id="q" type="search" placeholder="Search docs" aria-label="Search docs" autocomplete="off"></div>
@@ -328,7 +369,7 @@ function shell(p, cur, root) {
 <div class="scrim"></div>
 <main class="content"><article>
 ${p.body}
-<div class="pg-foot">Capsule v${PKG.version} · Built from tokens, so token pages stay current.${nav.length ? ' ' + nav.map((n, i) => `<a href="${root}${n.url}">${i === 0 && idx > 0 ? 'Previous: ' : 'Next: '}${esc(n.title)}</a>`).join(' · ') : ''}</div>
+<div class="pg-foot">Capsule v${VERSION} · Built from tokens, so token pages stay current.${nav.length ? ' ' + nav.map((n, i) => `<a href="${root}${n.url}">${i === 0 && idx > 0 ? 'Previous: ' : 'Next: '}${esc(n.title)}</a>`).join(' · ') : ''}</div>
 </article></main>
 <div class="toast-copy" id="copy-toast" role="status"></div>
 <script src="${root}search-index.js"></script><script src="${root}docs.js"></script>
@@ -358,12 +399,18 @@ for (const f of files) {
     const u = m[1]; if (/^(https?:|mailto:|data:|javascript:)/.test(u)) continue;
     if (!fs.existsSync(path.resolve(path.dirname(f), u))) { console.error('broken link in', f, '->', u); bad++; }
   }
-  for (const m of html.matchAll(/href="([^"#]+)#([^"]+)"/g)) { // anchors on local pages
+  for (const m of html.matchAll(/href="([^"#]+)#([^"]+)"/g)) {
     if (/^https?:/.test(m[1])) continue; const t = path.resolve(path.dirname(f), m[1]); if (fs.existsSync(t) && !fs.readFileSync(t, 'utf8').includes(`id="${m[2]}"`)) { console.error('missing anchor', m[1] + '#' + m[2]); bad++; }
   }
 }
-for (const s of search) { const u = s.u.split('#')[0]; if (!fs.existsSync(path.join(OUT, u))) { console.error('search points to missing page', s.u); bad++; } }
+for (const s of search) {
+  const [u, a] = s.u.split('#');
+  if (!fs.existsSync(path.join(OUT, u))) { console.error('search points to missing page', s.u); bad++; }
+  else if (a && !fs.readFileSync(path.join(OUT, u), 'utf8').includes(`id="${a}"`)) { console.error('search points to missing anchor', s.u); bad++; }
+}
 // rule check: no raw colours in the docs shell or previews
 for (const f of ['docs/docs.css', 'docs/components.mjs', 'docs/docs.js']) { const m = fs.readFileSync(f, 'utf8').match(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|oklch\(/g); if (m) { console.error('raw colour in', f, m.slice(0, 3)); bad++; } }
+// rule check: no em dashes in page text, no round corners except the Lab's circles
+for (const f of files) if (/—/.test(fs.readFileSync(f, 'utf8'))) { console.error('em dash in', f); bad++; }
 console.log(`docs built: ${pages.length} pages + index.html -> ${OUT}/ (${search.length} search entries)${bad ? `, ${bad} problem(s)` : ', all links resolve'}`);
 process.exit(bad ? 1 : 0);

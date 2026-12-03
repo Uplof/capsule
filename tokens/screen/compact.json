@@ -1,0 +1,94 @@
+{
+  "u": {
+    "$type": "dimension",
+    "$value": "3px"
+  },
+  "ctl": {
+    "$type": "dimension",
+    "$value": "27px"
+  },
+  "ctl-s": {
+    "$type": "dimension",
+    "$value": "24px"
+  },
+  "h-row": {
+    "$type": "dimension",
+    "$value": "30px"
+  },
+  "h-field": {
+    "$type": "dimension",
+    "$value": "33px"
+  },
+  "h-pay": {
+    "$type": "dimension",
+    "$value": "45px"
+  },
+  "h-save": {
+    "$type": "dimension",
+    "$value": "33px"
+  },
+  "gap": {
+    "$type": "dimension",
+    "$value": "6px"
+  },
+  "space": {
+    "1": {
+      "$type": "dimension",
+      "$value": "3px"
+    },
+    "1-5": {
+      "$type": "dimension",
+      "$value": "4.5px"
+    },
+    "2": {
+      "$type": "dimension",
+      "$value": "6px"
+    },
+    "2-5": {
+      "$type": "dimension",
+      "$value": "7.5px"
+    },
+    "3": {
+      "$type": "dimension",
+      "$value": "9px"
+    },
+    "4": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "6": {
+      "$type": "dimension",
+      "$value": "18px"
+    }
+  },
+  "t": {
+    "1": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "2": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "3": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "4": {
+      "$type": "dimension",
+      "$value": "14px"
+    },
+    "5": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "6": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "7": {
+      "$type": "dimension",
+      "$value": "24px"
+    }
+  }
+}

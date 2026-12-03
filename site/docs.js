@@ -1,12 +1,5 @@
 (function () {
   var root = document.documentElement, body = document.body;
-  // theme
-  var tb = document.getElementById('theme-btn');
-  if (tb) tb.addEventListener('click', function () {
-    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
-    try { localStorage.setItem('capsule-theme', next); } catch (e) {}
-  });
   // mobile menu
   var mb = document.getElementById('menu-btn'), sc = document.querySelector('.scrim');
   function menu(open) { body.classList.toggle('menu-open', open); if (mb) mb.setAttribute('aria-expanded', open ? 'true' : 'false'); }

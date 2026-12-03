@@ -2,8 +2,9 @@
   "tokenSetOrder": [
     "primitives",
     "theme/light",
-    "theme/dark",
     "screen/desktop",
+    "screen/compact",
+    "screen/large",
     "screen/mobile"
   ]
 }

@@ -1,8 +1,9 @@
 # Capsule (Pharmora design system)
-> Design tokens and component rules for Pharmora, browser billing and stock software for Indian chemists. Published to npm as @pharmora/capsule.
+> Design tokens and component rules for Pharmora, browser billing and stock software for Indian chemists, built from the Pharmora Lab. Published to npm as @pharmora/capsule.
 
-- [Rules for AI agents](AGENTS.md): how to use tokens in code, what never to do
+- [Rules for AI agents](AGENTS.md): names, the look, what never to do
+- [Component spec](docs/LAB-COMPONENT-SPEC.md): every component's sizes, states and tokens
 - [All tokens with values and CSS variables](dist/json/tokens.json)
-- [Token source files](tokens/): primitives, theme (light, dark), screen (desktop, mobile)
+- [Token source files](tokens/): primitives, theme, screen (desktop, compact, large, mobile)
 - [CSS variables](dist/css/capsule.css), [shadcn bridge](dist/css/shadcn.css), [Tailwind 4 theme](dist/css/tailwind.css)
-- [Figma file](https://www.figma.com/design/oQdaHmgYjO6qlG8c7i1gKU)
+- [Docs](https://capsule.mypharmora.com), [Figma file](https://www.figma.com/design/oQdaHmgYjO6qlG8c7i1gKU)
