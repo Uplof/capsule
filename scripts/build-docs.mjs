@@ -79,11 +79,12 @@ const DESK = screenMap('desktop'), MOB = screenMap('mobile');
 const mq = /@media \(max-width: (\d+)px\)/.exec(CSS);
 const MOBILE_BELOW = mq ? +mq[1] + 1 : 768;
 
+const LOGO = fs.readFileSync('docs/assets/capsule-logo.svg', 'utf8').trim();
 const nTokens = Object.keys(T).length, nPrim = Object.keys(T).filter(k => k.startsWith('color.')).length, nTheme = Object.keys(LIGHT).length;
 
 // ---------- guide pages ----------
 function intro() {
-  return `<div class="eyebrow">Guides</div><h1>Capsule</h1>
+  return `<div class="eyebrow">Guides</div><h1 class="logo-title"><span class="sr-only">Capsule</span>${LOGO}</h1>
 <p class="lead">Capsule is the design system of Pharmora, the browser billing and stock software for Indian chemists. It keeps colour, type, spacing and behaviour the same on every screen.</p>
 <p>Design tokens live in Figma as Variables. They sync to GitHub and are published to npm as ${cp('@pharmora/capsule')}. Developers install the package and the app picks up changes when it updates.</p>
 <div class="stat"><div class="box"><b>${nTokens}</b><span>tokens, generated from the repo</span></div><div class="box"><b>${nTheme}</b><span>theme colours, Light and Dark</span></div><div class="box"><b>${COMPONENT_GROUPS.reduce((n, g) => n + g[1].length, 0)}</b><span>components documented</span></div></div>
@@ -315,7 +316,7 @@ function shell(p, cur, root) {
 <body>
 <header class="topbar">
 <button class="icon-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">${ICON.menu}</button>
-<a class="brand" href="${root}guides/intro.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="3" y="8" width="18" height="8" rx="4"/></svg></span>Capsule</a>
+<a class="brand" href="${root}guides/intro.html" aria-label="Capsule home">${LOGO}</a>
 <span class="ver">v${PKG.version}</span><span class="spacer"></span>
 <button class="icon-btn" id="theme-btn" aria-label="Toggle light and dark">${`<span class="moon">${ICON.moon}</span><span class="sun">${ICON.sun}</span>`}</button>
 </header>
@@ -340,6 +341,7 @@ for (const d of ['guides', 'tokens', 'components']) fs.mkdirSync(path.join(OUT, 
 fs.copyFileSync('dist/css/capsule.css', path.join(OUT, 'capsule.css'));
 fs.copyFileSync('docs/docs.css', path.join(OUT, 'docs.css'));
 fs.copyFileSync('docs/docs.js', path.join(OUT, 'docs.js'));
+fs.copyFileSync('docs/assets/capsule-logo.svg', path.join(OUT, 'capsule-logo.svg'));
 fs.writeFileSync(path.join(OUT, 'search-index.js'), 'window.CAP_SEARCH=' + JSON.stringify(search) + ';\n');
 for (const p of pages) fs.writeFileSync(path.join(OUT, p.url), shell(p, p.url, '../'));
 // index.html = Intro served from the root (relative links inside the Intro body point at guides/ and tokens/)

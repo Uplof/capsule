@@ -258,3 +258,8 @@ table.t tr:last-child td{border-bottom:0}
   .stage{padding:var(--cap-spacing-lg)}
 }
 table.t code{white-space:nowrap}
+
+/* Capsule wordmark (Figma cover, outlined) */
+.brand svg{height:20px;width:auto;display:block;color:var(--cap-text-default)}
+.logo-title svg{height:56px;width:auto;display:block;color:var(--cap-brand-primary);margin:var(--cap-spacing-xs) 0 var(--cap-spacing-md)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
