@@ -30,10 +30,11 @@ const I = {
 };
 const logoMark = `<svg viewBox="0 13.6 58 59.9" fill="currentColor" aria-hidden="true"><path d="M15.4822 73.5L15.4822 34.8967C15.4822 23.1842 25.0286 13.6378 36.7411 13.6378C48.4535 13.6378 58 23.1842 58 34.8967C58 46.6091 49.4535 56.1556 37.7411 56.1556H35.9822V45H37.7411C43.7577 45 47.5711 40.9133 47.5711 34.8967C47.5711 28.88 42.7577 24.0667 36.7411 24.0667C30.7244 24.0667 25.9111 28.88 25.9111 34.8967L25.9111 73.5H15.4822Z"/><path d="M31 56V45H0V56H31Z"/></svg>`;
 const kbd = t => `<span class="x-key">${t}</span>`;
-const lab = t => `<span class="lab">${t}</span>`;
-const row = (...x) => `<div class="row">${x.join('')}</div>`;
-const stage = (...x) => `<div class="stage">${x.join('')}</div>`;
-const block = (cap, inner) => `<div class="block"><div class="cap">${cap}</div>${inner}</div>`;
+const lab = t => t;
+// A labelled block: a small caption, then the component centred. .fit lets the JS scale a wide preview down so it never scrolls.
+const row = (cap, ...x) => `<div class="block"><div class="cap">${cap}</div><div class="items">${x.join('')}</div></div>`;
+const stage = (...x) => `<div class="stage"><span class="stage-tag">Preview</span>${x.join('')}</div>`;
+const block = (cap, inner) => `<div class="block"><div class="cap">${cap}</div><div class="fit">${inner}</div></div>`;
 const rd = (g, icon, sm = '') => `<span class="x-rd ${g} ${sm}">${icon}</span>`;
 const btn = (t, c = '', extra = '') => `<button class="x-btn ${c}" ${extra}>${t}</button>`;
 const tear = () => { let pts = []; for (let i = 0; i <= 48; i++) pts.push(`${i * 6},${i % 2 ? 0 : 8}`); return `<svg class="x-tear" viewBox="0 0 288 8" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 ${pts.join(' ')}"/><polyline points="${pts.join(' ')}"/></svg>`; };

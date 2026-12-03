@@ -64,4 +64,23 @@
   if (cur) { var sb = document.querySelector('.sidebar'); sb.scrollTop = Math.max(0, cur.offsetTop - 160); }
   // close the mobile menu after picking a link
   document.querySelectorAll('nav.side a, #results').forEach(function (a) { a.addEventListener('click', function () { menu(false); }); });
+  // on this page: mark the section being read
+  var links = [].slice.call(document.querySelectorAll('.rail a'));
+  if (links.length && 'IntersectionObserver' in window) {
+    var byId = {}; links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { links.forEach(function (a) { a.classList.remove('on'); }); byId[e.target.id].classList.add('on'); } });
+    }, { rootMargin: '-96px 0px -65% 0px' });
+    links.forEach(function (a) { var t = document.getElementById(a.getAttribute('href').slice(1)); if (t) io.observe(t); });
+  }
+  // safety net: a preview still wider than its stage is scaled down, never scrolled
+  function fit() {
+    [].forEach.call(document.querySelectorAll('.stage .fit, .stage .items'), function (el) {
+      el.style.zoom = '';
+      var avail = el.parentElement.clientWidth, need = el.scrollWidth;
+      if (need > avail + 1) el.style.zoom = (avail / need).toFixed(3);
+    });
+  }
+  fit(); window.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();
