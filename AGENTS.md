@@ -3,7 +3,7 @@
 Capsule is Pharmora's design system, built from the Pharmora Lab (https://pharmora-lab.vercel.app/counter-sale/). If you are an AI agent (Claude, Codex, Cursor) writing Pharmora UI, follow these rules.
 
 ## Where things are
-- Tokens (source of truth, synced with Figma): `tokens/primitives.json`, `tokens/theme/light.json`, `tokens/screen/{desktop,compact,large,mobile}.json`
+- Tokens (source of truth; designers change them in Figma and the Push tokens plugin opens a pull request): `tokens/primitives.json`, `tokens/theme/light.json`, `tokens/screen/{desktop,compact,large,mobile}.json`
 - Built CSS: `@pharmora/capsule/css` (all variables, with the Lab's screen-size media queries), `@pharmora/capsule/shadcn.css`, `@pharmora/capsule/tailwind.css`
 - Every token with its value and CSS variable: `@pharmora/capsule/tokens.json`
 - Component spec (sizes, states, tokens per component): `docs/LAB-COMPONENT-SPEC.md`

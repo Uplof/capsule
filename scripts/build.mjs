@@ -1,4 +1,4 @@
-// Builds dist/ from tokens/ (the files Tokens Studio syncs with GitHub).
+// Builds dist/ from tokens/ (the files the Capsule Push tokens Figma plugin writes through pull requests).
 // Outputs: css/capsule.css (all variables, light + dark + mobile), css/shadcn.css (maps shadcn + Pharmora app names),
 // css/tailwind.css (Tailwind 4 @theme), js/tokens.js + .d.ts, json/tokens.json.
 import StyleDictionary from 'style-dictionary';

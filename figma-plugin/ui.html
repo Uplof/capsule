@@ -1,0 +1,185 @@
+<style>
+  /* Capsule look: square, Lab colours, Instrument Sans. Plain values here because plugin UIs cannot load the package. */
+  :root { --bg-page:#F3F6F0; --bg-sheet:#FFFFFF; --bg-panel:#F0F5EC; --bg-focus:#E2F5E7; --line-panel:#DDE4D8; --line-soft:#EBEFE7; --line-focus:#237445;
+    --ink-1:#161D12; --ink-2:#3C4637; --ink-3:#55604F; --action-bg:#237445; --action-hover:#1B5C36; --action-ink:#1B5C36; --bg-nav:#263121; --nav-mint:#8FDFA4;
+    --careful-bg:#FFF1E3; --careful-ink:#A84A06; --stop-bg:#FCEBEA; --stop-ink:#A11D17; --good-bg:#E2F5E7; --good-ink:#17613A; --return-bg:#E8EEFB; --return-ink:#1F4FA3; }
+  * { box-sizing: border-box; border-radius: 0; margin: 0; }
+  body { font: 13px/1.4 'Instrument Sans', Inter, system-ui, sans-serif; color: var(--ink-1); background: var(--bg-page); }
+  header { background: var(--bg-nav); color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 10px; }
+  header b { font: 600 15px Outfit, Inter, sans-serif; color: var(--nav-mint); }
+  header span { color: #D9E8D0; font-size: 12px; }
+  main { padding: 14px 16px; display: grid; gap: 12px; }
+  .box { background: var(--bg-sheet); border: 1px solid var(--line-panel); padding: 12px; display: grid; gap: 8px; }
+  label { display: grid; gap: 3px; font-size: 12px; color: var(--ink-3); }
+  input { height: 32px; border: 1px solid var(--line-panel); padding: 0 8px; font: inherit; color: var(--ink-1); background: #fff; }
+  input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--line-focus); background: var(--bg-focus); }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  button { height: 36px; border: 1px solid #C6D2BE; background: #fff; font: 500 13px inherit; color: var(--ink-1); cursor: pointer; padding: 0 12px; }
+  button.primary { background: var(--action-bg); border-color: var(--action-bg); color: #fff; font-weight: 600; }
+  button.primary:hover { background: var(--action-hover); }
+  button:disabled { background: #E1E7DC; border-color: #E1E7DC; color: var(--ink-3); cursor: default; }
+  .hint { font-size: 11.5px; color: var(--ink-3); }
+  .note { padding: 8px 10px; font-weight: 500; }
+  .note.careful { background: var(--careful-bg); color: var(--careful-ink); }
+  .note.stop { background: var(--stop-bg); color: var(--stop-ink); }
+  .note.good { background: var(--good-bg); color: var(--good-ink); }
+  #changes { max-height: 230px; overflow: auto; border: 1px solid var(--line-panel); background: #fff; }
+  #changes:empty { display: none; }
+  .file { background: var(--bg-panel); padding: 5px 8px; font-size: 11.5px; color: var(--ink-2); border-bottom: 1px solid var(--line-soft); }
+  .chg { display: grid; grid-template-columns: 62px 1fr; gap: 6px; padding: 5px 8px; border-bottom: 1px solid var(--line-soft); font-size: 12px; }
+  .chg i { font-style: normal; font-size: 11px; font-weight: 600; padding: 1px 4px; align-self: start; text-align: center; }
+  .chg i.changed { background: var(--careful-bg); color: var(--careful-ink); }
+  .chg i.added { background: var(--good-bg); color: var(--good-ink); }
+  .chg i.removed { background: var(--stop-bg); color: var(--stop-ink); }
+  .chg code { font: 12px ui-monospace, Menlo, monospace; }
+  .chg small { display: block; color: var(--ink-3); font: 11px ui-monospace, Menlo, monospace; }
+  a { color: var(--action-ink); font-weight: 600; }
+</style>
+
+<header><b>Capsule</b><span>Push Figma variables to GitHub as a pull request</span></header>
+<main>
+  <div class="box">
+    <label>GitHub token <input id="token" type="password" placeholder="github_pat_..." autocomplete="off"></label>
+    <div class="hint">Fine-grained token with Contents and Pull requests set to Read and write on the Capsule repo. Saved on this computer only.</div>
+    <div class="row">
+      <label>Repository <input id="repo" value="Uplof/capsule"></label>
+      <label>Base branch <input id="base" value="main"></label>
+    </div>
+  </div>
+  <div class="row"><button id="check">Check changes</button><button id="push" class="primary" disabled>Open pull request</button></div>
+  <div id="status" class="hint">Reads Primitives, Theme and Screen size, compares them with the token files on GitHub.</div>
+  <div id="changes"></div>
+</main>
+
+<!-- Pure logic, no Figma or network: also loaded by figma-plugin/test-merge.mjs -->
+<script id="merge-logic">
+var CapsuleMerge = (function () {
+  // Tokens that exist in the files but are not Figma variables (kept as they are).
+  var UNMANAGED = [/^shadow\./];
+  function leaves(obj, pre, out) {
+    out = out || {}; pre = pre || [];
+    for (var k in obj) {
+      if (k.charAt(0) === '$') continue;
+      var v = obj[k];
+      if (v && typeof v === 'object' && '$value' in v) out[pre.concat(k).join('.')] = v;
+      else if (v && typeof v === 'object') leaves(v, pre.concat(k), out);
+    }
+    return out;
+  }
+  function setPath(obj, parts, tok) {
+    var o = obj;
+    for (var i = 0; i < parts.length - 1; i++) { if (!o[parts[i]] || typeof o[parts[i]] !== 'object') o[parts[i]] = {}; o = o[parts[i]]; }
+    o[parts[parts.length - 1]] = tok;
+  }
+  function delPath(obj, parts) {
+    var chain = [obj], o = obj;
+    for (var i = 0; i < parts.length - 1; i++) { o = o[parts[i]]; if (!o) return; chain.push(o); }
+    delete o[parts[parts.length - 1]];
+    for (var j = parts.length - 2; j >= 0; j--) { if (Object.keys(chain[j + 1]).length === 0) delete chain[j][parts[j]]; else break; }
+  }
+  // current: parsed JSON file from GitHub ({} if new). fig: { "dot.path": {$type,$value} } from Figma.
+  function mergeFile(current, fig) {
+    var next = JSON.parse(JSON.stringify(current || {}));
+    var have = leaves(next), changes = [];
+    Object.keys(fig).forEach(function (p) {
+      var node = have[p], tok = fig[p];
+      if (node) {
+        if (JSON.stringify(node.$value) !== JSON.stringify(tok.$value)) { changes.push({ kind: 'changed', path: p, from: node.$value, to: tok.$value }); node.$value = tok.$value; }
+      } else { setPath(next, p.split('.'), { $type: tok.$type, $value: tok.$value }); changes.push({ kind: 'added', path: p, to: tok.$value }); }
+    });
+    Object.keys(have).forEach(function (p) {
+      if (p in fig || UNMANAGED.some(function (r) { return r.test(p); })) return;
+      delPath(next, p.split('.')); changes.push({ kind: 'removed', path: p, from: have[p].$value });
+    });
+    return { next: next, text: JSON.stringify(next, null, 2), changes: changes };
+  }
+  return { mergeFile: mergeFile, leaves: leaves };
+})();
+if (typeof module !== 'undefined') module.exports = CapsuleMerge;
+</script>
+
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var FIG = null, PLAN = null;
+function send(m) { parent.postMessage({ pluginMessage: m }, '*'); }
+function status(t, cls) { $('status').className = cls ? 'note ' + cls : 'hint'; $('status').innerHTML = t; }
+function b64(s) { return btoa(unescape(encodeURIComponent(s))); }
+function unb64(s) { return decodeURIComponent(escape(atob(s.replace(/\n/g, '')))); }
+function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+function settings() { return { repo: $('repo').value.trim(), base: $('base').value.trim() || 'main' }; }
+async function gh(path, opts) {
+  opts = opts || {};
+  var headers = { 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  var t = $('token').value.trim(); if (t) headers['Authorization'] = 'Bearer ' + t;
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  var r = await fetch('https://api.github.com' + path, { method: opts.method || 'GET', headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  if (r.status === 404 && opts.allow404) return null;
+  var j = await r.json().catch(function () { return {}; });
+  if (!r.ok) throw new Error((j && j.message) || ('GitHub said ' + r.status));
+  return j;
+}
+
+onmessage = function (e) {
+  var m = e.data.pluginMessage; if (!m) return;
+  if (m.type === 'loaded') {
+    FIG = m.files; $('token').value = m.token || '';
+    if (m.settings.repo) $('repo').value = m.settings.repo; if (m.settings.base) $('base').value = m.settings.base;
+    var n = Object.keys(FIG).reduce(function (a, f) { return a + Object.keys(FIG[f]).length; }, 0);
+    status('Read ' + n + ' values from ' + Object.keys(FIG).length + ' files in "' + esc(m.fileName) + '". Press Check changes.');
+  }
+  if (m.type === 'tokens') { FIG = m.files; doCheck(); }
+};
+
+async function doCheck() {
+  var s = settings(); send({ type: 'save-settings', settings: s }); send({ type: 'save-token', token: $('token').value.trim() });
+  $('push').disabled = true; $('changes').innerHTML = ''; status('Reading token files from ' + esc(s.repo) + '...');
+  try {
+    PLAN = []; var total = 0, html = '';
+    for (var file of Object.keys(FIG).sort()) {
+      var path = 'tokens/' + file + '.json';
+      var got = await gh('/repos/' + s.repo + '/contents/' + path + '?ref=' + encodeURIComponent(s.base), { allow404: true });
+      var current = got ? JSON.parse(unb64(got.content)) : {};
+      var res = CapsuleMerge.mergeFile(current, FIG[file]);
+      if (res.changes.length) {
+        PLAN.push({ path: path, sha: got ? got.sha : null, text: res.text, changes: res.changes });
+        total += res.changes.length;
+        html += '<div class="file">' + esc(path) + ' · ' + res.changes.length + '</div>' + res.changes.map(function (c) {
+          var detail = c.kind === 'changed' ? esc(JSON.stringify(c.from)) + ' to ' + esc(JSON.stringify(c.to)) : c.kind === 'added' ? esc(JSON.stringify(c.to)) : 'was ' + esc(JSON.stringify(c.from));
+          return '<div class="chg"><i class="' + c.kind + '">' + c.kind + '</i><div><code>' + esc(c.path) + '</code><small>' + detail + '</small></div></div>';
+        }).join('');
+      }
+    }
+    $('changes').innerHTML = html;
+    if (!total) status('Figma and GitHub already match. Nothing to push.', 'good');
+    else { status(total + ' change' + (total > 1 ? 's' : '') + ' in ' + PLAN.length + ' file' + (PLAN.length > 1 ? 's' : '') + '. Check them, then open a pull request.', 'careful'); $('push').disabled = !$('token').value.trim(); if (!$('token').value.trim()) status(total + ' changes found. Add a GitHub token to open a pull request.', 'careful'); }
+  } catch (err) { status('Could not read GitHub: ' + esc(err.message), 'stop'); }
+}
+
+async function doPush() {
+  var s = settings(); if (!PLAN || !PLAN.length) return;
+  $('push').disabled = true; $('check').disabled = true; status('Opening a pull request...');
+  try {
+    var ref = await gh('/repos/' + s.repo + '/git/ref/heads/' + encodeURIComponent(s.base));
+    var stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+    var branch = 'tokens/figma-' + stamp;
+    await gh('/repos/' + s.repo + '/git/refs', { method: 'POST', body: { ref: 'refs/heads/' + branch, sha: ref.object.sha } });
+    var lines = [];
+    for (var f of PLAN) {
+      await gh('/repos/' + s.repo + '/contents/' + f.path, { method: 'PUT', body: { message: 'Tokens from Figma: ' + f.path, content: b64(f.text), branch: branch, sha: f.sha || undefined } });
+      f.changes.forEach(function (c) { lines.push('- ' + c.kind + ' `' + c.path + '`' + (c.kind === 'changed' ? ': `' + JSON.stringify(c.from) + '` to `' + JSON.stringify(c.to) + '`' : c.kind === 'added' ? ': `' + JSON.stringify(c.to) + '`' : '')); });
+    }
+    var count = lines.length;
+    var pr = await gh('/repos/' + s.repo + '/pulls', { method: 'POST', body: { title: 'Tokens from Figma: ' + count + ' change' + (count > 1 ? 's' : ''), head: branch, base: s.base,
+      body: 'Pushed from the Capsule Figma file with the Push tokens plugin.\n\n' + lines.join('\n') + '\n\nThe Check tokens action builds the CSS and checks AA contrast. Merging releases a new version to npm.' } });
+    status('Pull request opened: <a href="' + pr.html_url + '" target="_blank">#' + pr.number + ' ' + esc(pr.title) + '</a>', 'good');
+    PLAN = null;
+  } catch (err) { status('Could not open the pull request: ' + esc(err.message), 'stop'); }
+  $('check').disabled = false;
+}
+
+$('check').onclick = function () { send({ type: 'refresh' }); };
+$('push').onclick = doPush;
+$('token').onchange = function () { send({ type: 'save-token', token: $('token').value.trim() }); };
+send({ type: 'load' });
+</script>

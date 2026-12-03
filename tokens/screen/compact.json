@@ -36,17 +36,9 @@
       "$type": "dimension",
       "$value": "3px"
     },
-    "1-5": {
-      "$type": "dimension",
-      "$value": "4.5px"
-    },
     "2": {
       "$type": "dimension",
       "$value": "6px"
-    },
-    "2-5": {
-      "$type": "dimension",
-      "$value": "7.5px"
     },
     "3": {
       "$type": "dimension",
@@ -59,6 +51,14 @@
     "6": {
       "$type": "dimension",
       "$value": "18px"
+    },
+    "1-5": {
+      "$type": "dimension",
+      "$value": "4.5px"
+    },
+    "2-5": {
+      "$type": "dimension",
+      "$value": "7.5px"
     }
   },
   "t": {

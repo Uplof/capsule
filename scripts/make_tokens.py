@@ -57,7 +57,7 @@ def screen(mode):
     out = {'u': px(1),
            'ctl': px(9), 'ctl-s': px(8), 'h-row': px(10), 'h-field': px(11), 'h-pay': px(15), 'h-save': px(11),
            'gap': px(2),
-           'space': {k: px(m) for k, m in [('1', 1), ('1-5', 1.5), ('2', 2), ('2-5', 2.5), ('3', 3), ('4', 4), ('6', 6)]}}
+           'space': {k: px(m) for k, m in [('1', 1), ('2', 2), ('3', 3), ('4', 4), ('6', 6), ('1-5', 1.5), ('2-5', 2.5)]}}  # space keys in JS order (numeric keys first) so the Figma plugin writes byte-identical files
     # type sizes t1..t7: the Lab's final values (later CSS rules win)
     t = {'desktop': [12, 14, 14, 16, 20, 24, 32], 'mobile': [12, 14, 14, 16, 20, 24, 32],
          'compact': [12, 12, 12, 14, 16, 20, 24], 'large': [14, 16, 16, 20, 24, 28, 36]}[mode]

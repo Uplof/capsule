@@ -244,7 +244,7 @@ ${code('import "@pharmora/capsule/css";', 'c2')}
 <p>Use Theme tokens for colour, like ${cp('--bg-nav')}, ${cp('--ink-3')} and ${cp('--careful-bg')}. Use Screen size tokens for size, like ${cp('--u')}, ${cp('--h-row')} and ${cp('--t3')}. Build a custom size from the unit, as ${cp('calc(var(--u) * 9)')}.</p>
 <div class="note"><b>Rule.</b> Never use primitives such as ${cp('--cap-sage-25')} or a hex value in product code. Primitives exist so Theme tokens can point at them.</div>
 <h2>Screen sizes</h2>${list([`Capsule sets ${cp('--u')} to 3px, 4px or 5px by screen size. Nothing to set. Details are on <a href="../tokens/screen-size.html">Screen size</a>.`, `Fonts: Outfit (500, 600) and Instrument Sans (400 to 700). Load them in your app. Capsule only names them: ${cp('--cap-font-family-head')} and ${cp('--cap-font-family-text')}.`])}
-<h2>Also in the package</h2>${list([`${cp('@pharmora/capsule/tokens')}: JS constants, typed.`, `${cp('@pharmora/capsule/tokens.json')}: every token with its value, CSS variable and type.`, 'The tokens folder, for Tokens Studio.'])}`;
+<h2>Also in the package</h2>${list([`${cp('@pharmora/capsule/tokens')}: JS constants, typed.`, `${cp('@pharmora/capsule/tokens.json')}: every token with its value, CSS variable and type.`, 'The tokens folder, for the Push tokens Figma plugin.'])}`;
 }
 
 const AGENT_PROMPT = `You are working in a Pharmora codebase that uses Capsule v2 (@pharmora/capsule), the design system of the live Pharmora Lab.
@@ -278,8 +278,8 @@ ${code(AGENT_PROMPT, 'agent-prompt')}`;
 function updating() {
   const steps = [
     ['Figma Variables', 'A designer edits Primitives, Theme or Screen size in the Capsule Figma file.'],
-    ['Tokens Studio', 'Tokens Studio writes the tokens folder to a new branch on GitHub.'],
-    ['GitHub PR', 'The branch opens a pull request. The diff shows exactly which tokens changed.'],
+    ['Push tokens plugin', 'In Figma, run Capsule: Push tokens. It shows what changed and opens a pull request.'],
+    ['GitHub PR', 'The pull request lists every token that changed, with old and new values.'],
     ['Check', 'The build checks that text and background pairs pass AA contrast (4.5:1).'],
     ['Merge', 'A reviewer approves and merges to main.'],
     ['npm publish', 'A GitHub Action builds the files and publishes @pharmora/capsule.'],

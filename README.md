@@ -19,7 +19,7 @@ In the Lab: replace `counter-sale/tokens.css` with `@pharmora/capsule/css`. The 
 3. **Screen size** (`tokens/screen/*.json`): the unit `u` and every size made from it, in four modes: Desktop (u 4px), Compact (3px), Large (5px), Mobile.
 
 ## How a token change reaches the app
-1. Change a variable in Figma, then in Tokens Studio push to a branch of this repo.
+1. Change a variable in the Capsule Figma file, then run the **Capsule: Push tokens** plugin (`figma-plugin/`). It lists the changes and opens a pull request.
 2. Open a pull request. The **Check tokens** action builds and fails if any text colour drops below WCAG AA.
 3. Merge. The **Release to npm** action bumps the version and publishes.
 4. In the Pharmora app: `npm update @pharmora/capsule`.
@@ -31,6 +31,6 @@ In the Lab: replace `counter-sale/tokens.css` with `@pharmora/capsule/css`. The 
 
 ## One-time setup (owner)
 - npm: create the `pharmora` org on npmjs.com, make an automation token, add it to this repo as the `NPM_TOKEN` secret.
-- Tokens Studio: in Figma, Tokens Studio > Settings > Add sync provider > GitHub, repo `Uplof/capsule`, branch `main`, folder `tokens`.
+- Figma plugin (once per computer): Figma desktop > Plugins > Development > Import plugin from manifest > `figma-plugin/manifest.json`. Paste a fine-grained GitHub token (Contents and Pull requests: Read and write, repo Uplof/capsule) into the plugin; it stays on that computer.
 
 AI agents: read [AGENTS.md](AGENTS.md).
