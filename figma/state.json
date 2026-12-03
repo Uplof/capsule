@@ -1,56 +1,6 @@
 {
   "figmaFile": "oQdaHmgYjO6qlG8c7i1gKU",
   "team": "MakingItHappen (connector account)",
-  "collections": {
-    "primitives": "VariableCollectionId:1:2",
-    "theme": "VariableCollectionId:1:134",
-    "screen": "VariableCollectionId:1:189"
-  },
-  "pages": {
-    "Cover": "0:1",
-    "Getting started": "3:2",
-    "Colour": "3:4",
-    "Typography": "3:5",
-    "Spacing, radius, elevation": "3:6",
-    "Button": "3:8",
-    "Keyboard key": "3:9",
-    "Input": "3:10",
-    "Stock status badge": "3:11",
-    "Card": "3:12",
-    "Counter sale example": "3:14"
-  },
-  "componentSets": {
-    "button": "3:800",
-    "kbd": "3:834",
-    "input": "3:858",
-    "stock-status-badge": "3:822",
-    "card": "3:868",
-    "select": "8:35",
-    "label-and-field": "8:54",
-    "input-group": "8:69",
-    "textarea": "8:84",
-    "table": "9:30",
-    "badge": "9:84",
-    "empty-state": "9:99",
-    "skeleton": "9:114",
-    "alert": "10:23",
-    "toast": "10:39",
-    "tooltip": "10:52",
-    "dialog": "10:73",
-    "sheet": "10:105",
-    "tabs": "11:7",
-    "separator": "11:21",
-    "dropdown-menu": "11:35",
-    "toggle": "11:57"
-  },
-  "frames": {
-    "cover": "3:15",
-    "colour": "3:28",
-    "gettingStarted": "5:2",
-    "typography": "5:35",
-    "spacing": "5:56",
-    "counterSale": "3:872"
-  },
   "v2": {
     "collections": {
       "primitives": "VariableCollectionId:14:2",
@@ -66,7 +16,7 @@
     "effectStyles": {
       "v2/shadow/dialog": "S:f7ba17741c5a296b9c782cbba78ffb57c04d5d93,"
     },
-    "note": "v1 collections renamed to \"v1 archive / ...\" and hidden from publishing; v1 pages still present",
+    "note": "v1 deleted 4 Dec 2026 at the owner's request (pages, variables, styles). Icons promise/swap/Split/x/buy/stock re-imported with fixed relative subpaths.",
     "pages": {
       "Getting started": "16:3",
       "Colour": "16:5",
@@ -175,7 +125,7 @@
     },
     "frames": {
       "counterSaleScreen": "26:2",
-      "colour": "27:2",
+      "colour": "32:2",
       "typography": "27:400",
       "screenSize": "27:450",
       "corners": "27:511",
