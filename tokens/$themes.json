@@ -1,0 +1,38 @@
+[
+  {
+    "id": "light",
+    "name": "Light",
+    "group": "Theme",
+    "selectedTokenSets": {
+      "primitives": "source",
+      "theme/light": "enabled"
+    }
+  },
+  {
+    "id": "dark",
+    "name": "Dark",
+    "group": "Theme",
+    "selectedTokenSets": {
+      "primitives": "source",
+      "theme/dark": "enabled"
+    }
+  },
+  {
+    "id": "desktop",
+    "name": "Desktop",
+    "group": "Screen size",
+    "selectedTokenSets": {
+      "primitives": "source",
+      "screen/desktop": "enabled"
+    }
+  },
+  {
+    "id": "mobile",
+    "name": "Mobile",
+    "group": "Screen size",
+    "selectedTokenSets": {
+      "primitives": "source",
+      "screen/mobile": "enabled"
+    }
+  }
+]

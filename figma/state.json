@@ -1,0 +1,8 @@
+{
+  "figmaFile": "oQdaHmgYjO6qlG8c7i1gKU",
+  "team": "MakingItHappen (connector account)",
+  "collections": {"primitives": "VariableCollectionId:1:2", "theme": "VariableCollectionId:1:134", "screen": "VariableCollectionId:1:189"},
+  "pages": {"Cover": "0:1", "Getting started": "3:2", "Colour": "3:4", "Typography": "3:5", "Spacing, radius, elevation": "3:6", "Button": "3:8", "Keyboard key": "3:9", "Input": "3:10", "Stock status badge": "3:11", "Card": "3:12", "Counter sale example": "3:14"},
+  "componentSets": {"Button": "3:800", "Stock status badge": "3:822", "Keyboard key": "3:834", "Input": "3:858", "Card": "3:868"},
+  "frames": {"cover": "3:15", "colour": "3:28", "gettingStarted": "5:2", "typography": "5:35", "spacing": "5:56", "counterSale": "3:872"}
+}

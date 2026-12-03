@@ -1,0 +1,38 @@
+{
+  "control": {
+    "height": {
+      "sm": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "36px"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "44px"
+      }
+    }
+  },
+  "text": {
+    "body": {
+      "$type": "dimension",
+      "$value": "{font.size.md}"
+    },
+    "title": {
+      "$type": "dimension",
+      "$value": "{font.size.2xl}"
+    }
+  },
+  "layout": {
+    "gutter": {
+      "$type": "dimension",
+      "$value": "{spacing.lg}"
+    },
+    "card-radius": {
+      "$type": "dimension",
+      "$value": "{radius.2xl}"
+    }
+  }
+}

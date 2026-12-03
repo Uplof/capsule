@@ -1,0 +1,9 @@
+{
+  "tokenSetOrder": [
+    "primitives",
+    "theme/light",
+    "theme/dark",
+    "screen/desktop",
+    "screen/mobile"
+  ]
+}

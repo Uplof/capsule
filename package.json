@@ -1,0 +1,26 @@
+{
+  "name": "@pharmora/capsule",
+  "version": "0.1.0",
+  "description": "Capsule, the Pharmora design system: design tokens as CSS variables, a Tailwind 4 theme, a shadcn bridge and JS constants.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "files": ["dist", "tokens", "AGENTS.md", "llms.txt"],
+  "exports": {
+    "./css": "./dist/css/capsule.css",
+    "./shadcn.css": "./dist/css/shadcn.css",
+    "./tailwind.css": "./dist/css/tailwind.css",
+    "./tokens": { "types": "./dist/js/tokens.d.ts", "default": "./dist/js/tokens.js" },
+    "./tokens.json": "./dist/json/tokens.json",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs && node scripts/check.mjs",
+    "docs": "node scripts/build.mjs && node scripts/build-docs.mjs"
+  },
+  "publishConfig": { "access": "public" },
+  "devDependencies": {
+    "style-dictionary": "^5.8.0",
+    "@tokens-studio/sd-transforms": "^2.0.3"
+  }
+}
