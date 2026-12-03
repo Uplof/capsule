@@ -1,0 +1,27 @@
+name: Deploy docs
+# Publishes capsule.mypharmora.com on every push to main (token changes from the Figma plugin included).
+# Needs one repository secret, VERCEL_TOKEN (Vercel > Account Settings > Tokens, scope: team uplof).
+# The IDs below are not secret: they only name the Vercel team and project.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: { group: deploy-docs, cancel-in-progress: true }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: team_wnieARiekWOPiOw8KmcDl2yX
+      VERCEL_PROJECT_ID: prj_BAzPdHiyDxa42k932AXxLYBQIYDF
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip until the VERCEL_TOKEN secret exists
+        if: env.VERCEL_TOKEN == ''
+        run: echo "VERCEL_TOKEN secret not set yet, so the docs were not deployed."
+      - uses: actions/setup-node@v4
+        if: env.VERCEL_TOKEN != ''
+        with: { node-version: 22 }
+      - name: Deploy to Vercel (builds with npm run docs, see vercel.json)
+        if: env.VERCEL_TOKEN != ''
+        run: npx -y vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"

@@ -24,6 +24,9 @@ In the Lab: replace `counter-sale/tokens.css` with `@mypharmora/capsule/css`. Th
 3. Merge. The **Release to npm** action bumps the version and publishes.
 4. In the Pharmora app: `npm update @mypharmora/capsule`.
 
+## Docs site
+Every push to `main` deploys https://capsule.mypharmora.com through the **Deploy docs** action (needs the `VERCEL_TOKEN` repository secret).
+
 ## Scripts
 - `npm run build`: tokens/ to dist/
 - `npm run check`: build + contrast check
