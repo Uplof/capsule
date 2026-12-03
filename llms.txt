@@ -1,5 +1,5 @@
 # Capsule (Pharmora design system)
-> Design tokens and component rules for Pharmora, browser billing and stock software for Indian chemists, built from the Pharmora Lab. Published to npm as @pharmora/capsule.
+> Design tokens and component rules for Pharmora, browser billing and stock software for Indian chemists, built from the Pharmora Lab. Published to npm as @mypharmora/capsule.
 
 - [Rules for AI agents](AGENTS.md): names, the look, what never to do
 - [Component spec](docs/LAB-COMPONENT-SPEC.md): every component's sizes, states and tokens

@@ -1,5 +1,5 @@
 {
-  "name": "@pharmora/capsule",
+  "name": "@mypharmora/capsule",
   "version": "0.2.0",
   "description": "Capsule, the Pharmora design system (built from the Pharmora Lab): tokens as CSS variables with the Lab's own names, a Tailwind 4 theme, a shadcn bridge and JS constants.",
   "license": "UNLICENSED",
@@ -32,5 +32,10 @@
   "devDependencies": {
     "style-dictionary": "^5.8.0",
     "@tokens-studio/sd-transforms": "^2.0.3"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Uplof/capsule.git"
+  },
+  "homepage": "https://capsule.mypharmora.com"
 }

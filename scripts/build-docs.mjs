@@ -207,7 +207,7 @@ function intro() {
   return hero({ cat: 'Guides', crumb: 'Guides', logo: true,
     lead: 'Capsule is the design system of Pharmora, the browser billing and stock software for Indian chemists. Version 2 is the system of the live Pharmora Lab: square, flat, calm.',
     extra: `<a class="btn" href="../guides/how-to-use.html">How to use ${ICON.arrow}</a><a class="btn second" href="#components">Browse components</a><span class="pill ok">v${VERSION}</span>` }) + `
-<p>The tokens live in Figma as Variables. They sync to GitHub and are published to npm as ${cp('@pharmora/capsule')}. The CSS variables carry the Lab's own names, so the Lab can use them with no renaming.</p>
+<p>The tokens live in Figma as Variables. They sync to GitHub and are published to npm as ${cp('@mypharmora/capsule')}. The CSS variables carry the Lab's own names, so the Lab can use them with no renaming.</p>
 <div class="stat"><div class="box"><b>${nTokens}</b><span>tokens, generated from the repo</span></div><div class="box"><b>${nTheme}</b><span>theme colours, with the Lab's own names</span></div><div class="box"><b>${MODES.length}</b><span>screen sizes, set by one unit</span></div><div class="box"><b>${NCOMP}</b><span>components documented</span></div></div>
 <h2 id="components">Components</h2>
 <p>${NCOMP} components in ${COMPONENT_GROUPS.length} groups. Each page has a live preview, the rules, the tokens it uses and a link to Figma. The colour of a group is the colour of its menu circle in the Lab.</p>
@@ -234,21 +234,21 @@ function intro() {
 
 function howTo() {
   return hero({ cat: 'Guides', crumb: CRUMB.guides, title: 'How to use', lead: 'Install the package, import one CSS file and use Theme and Screen size tokens in your code.' }) + `
-<h2>1. Install</h2>${code('npm i @pharmora/capsule', 'c1')}
+<h2>1. Install</h2>${code('npm i @mypharmora/capsule', 'c1')}
 <h2>2. Import the CSS</h2>
 <p>One import defines every variable. The Screen size values switch by media query on their own.</p>
-${code('import "@pharmora/capsule/css";', 'c2')}
+${code('import "@mypharmora/capsule/css";', 'c2')}
 <p>${cp('shadcn.css')} and ${cp('tailwind.css')} are optional. The first maps shadcn names onto Capsule. The second adds Tailwind 4 classes.</p>
 <div class="note"><b>In the Lab.</b> The import replaces ${cp('counter-sale/tokens.css')}. The variable names are the same, so nothing in the Lab's CSS is renamed.</div>
 <h2>3. Use the tokens</h2>
 <p>Use Theme tokens for colour, like ${cp('--bg-nav')}, ${cp('--ink-3')} and ${cp('--careful-bg')}. Use Screen size tokens for size, like ${cp('--u')}, ${cp('--h-row')} and ${cp('--t3')}. Build a custom size from the unit, as ${cp('calc(var(--u) * 9)')}.</p>
 <div class="note"><b>Rule.</b> Never use primitives such as ${cp('--cap-sage-25')} or a hex value in product code. Primitives exist so Theme tokens can point at them.</div>
 <h2>Screen sizes</h2>${list([`Capsule sets ${cp('--u')} to 3px, 4px or 5px by screen size. Nothing to set. Details are on <a href="../tokens/screen-size.html">Screen size</a>.`, `Fonts: Outfit (500, 600) and Instrument Sans (400 to 700). Load them in your app. Capsule only names them: ${cp('--cap-font-family-head')} and ${cp('--cap-font-family-text')}.`])}
-<h2>Also in the package</h2>${list([`${cp('@pharmora/capsule/tokens')}: JS constants, typed.`, `${cp('@pharmora/capsule/tokens.json')}: every token with its value, CSS variable and type.`, 'The tokens folder, for the Push tokens Figma plugin.'])}`;
+<h2>Also in the package</h2>${list([`${cp('@mypharmora/capsule/tokens')}: JS constants, typed.`, `${cp('@mypharmora/capsule/tokens.json')}: every token with its value, CSS variable and type.`, 'The tokens folder, for the Push tokens Figma plugin.'])}`;
 }
 
-const AGENT_PROMPT = `You are working in a Pharmora codebase that uses Capsule v2 (@pharmora/capsule), the design system of the live Pharmora Lab.
-Before writing UI, read AGENTS.md and llms.txt in node_modules/@pharmora/capsule. Token data is in @pharmora/capsule/tokens.json.
+const AGENT_PROMPT = `You are working in a Pharmora codebase that uses Capsule v2 (@mypharmora/capsule), the design system of the live Pharmora Lab.
+Before writing UI, read AGENTS.md and llms.txt in node_modules/@mypharmora/capsule. Token data is in @mypharmora/capsule/tokens.json.
 
 Rules:
 1. Colours come from Theme variables only: --bg-page, --bg-sheet, --bg-panel, --ink-1, --ink-2, --ink-3, --line-panel and the rest. Never write a hex, rgb or oklch colour.
@@ -282,8 +282,8 @@ function updating() {
     ['GitHub PR', 'The pull request lists every token that changed, with old and new values.'],
     ['Check', 'The build checks that text and background pairs pass AA contrast (4.5:1).'],
     ['Merge', 'A reviewer approves and merges to main.'],
-    ['npm publish', 'A GitHub Action builds the files and publishes @pharmora/capsule.'],
-    ['npm update', 'Developers run npm update @pharmora/capsule. The app picks up the new tokens.'],
+    ['npm publish', 'A GitHub Action builds the files and publishes @mypharmora/capsule.'],
+    ['npm update', 'Developers run npm update @mypharmora/capsule. The app picks up the new tokens.'],
   ];
   const html = steps.map((s, i) => `<div class="step"><span class="n">${i + 1}</span><b>${s[0]}</b><span>${s[1]}</span></div>${i < steps.length - 1 ? `<div class="arrow">${ICON.arrow}</div>` : ''}`).join('');
   return hero({ cat: 'Guides', crumb: CRUMB.guides, title: 'Updating tokens', lead: 'A token change goes from Figma to the app in seven steps. No one edits the built files by hand.', facts: ['<b>7</b> steps'] }) + `
