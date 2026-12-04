@@ -90,7 +90,7 @@
   var sv = document.getElementById('sv'); if (!sv) return;
   var stage = document.getElementById('sv-stage'), box = document.getElementById('sv-box'), fr = document.getElementById('sv-frame');
   var dim = document.getElementById('sv-dim'), full = document.getElementById('sv-full'), KEY = 'capsule-sample-view';
-  var SIZES = { desktop: [1440, 900], compact: [1180, 760], large: [1920, 1080], mobile: [390, 844] };
+  var SIZES = { desktop: [1440, 900], compact: [1180, 760], large: [1920, 1080] };
   function layout() {
     var s = sv.getAttribute('data-size'), W = stage.clientWidth, H = stage.clientHeight;
     if (s === 'fit') { fr.style.transform = ''; fr.style.width = fr.style.height = ''; box.style.width = box.style.height = ''; dim.textContent = W + ' x ' + H; return; }

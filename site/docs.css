@@ -732,3 +732,8 @@ html.sv-lock, html.sv-lock body { overflow: hidden; }
   .sx .x-table td.b { white-space: normal; }
   .sx .x-table td, .sx .x-table th { padding-left: var(--u1); padding-right: var(--u1); }
 }
+/* the bill column never hides the save bar: the slip scrolls, everything under it stays put */
+.sx-bill { overflow: hidden; }
+.sx-bill .x-slip { flex: 1 1 auto; min-height: calc(var(--u) * 30); overflow-y: auto; }
+.sx-bill > :not(.x-slip) { flex: none; }
+@media (max-width: 1000px) { .sx-bill { overflow: visible; } .sx-bill .x-slip { overflow: visible; } }

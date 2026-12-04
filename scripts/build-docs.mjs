@@ -473,9 +473,9 @@ const SAMPLE_USES = ['top-nav-bar', 'window-tab', 'global-search', 'counter-tab'
 for (const s of SAMPLE_USES) if (!COMPONENTS[s]) throw new Error('sample uses a missing component ' + s);
 for (const [, l] of COMPONENT_GROUPS) for (const s of l) if (!SAMPLE_USES.includes(s)) throw new Error('component not on the sample screen: ' + s);
 function sample() {
-  const seg = [['fit', 'Fit'], ['desktop', 'Desktop'], ['compact', 'Compact'], ['large', 'Large'], ['mobile', 'Mobile']].map(([k, t]) => `<button data-size="${k}" aria-pressed="${k === 'fit'}">${t}</button>`).join('');
+  const seg = [['fit', 'Fit'], ['desktop', 'Desktop'], ['compact', 'Compact'], ['large', 'Large']].map(([k, t]) => `<button data-size="${k}" aria-pressed="${k === 'fit'}">${t}</button>`).join('');
   const groups = COMPONENT_GROUPS.map(([g, l]) => `<div class="sv-g"><h3>${dot(g, 'sm')}${esc(g)}</h3><ul class="tight nolink">${l.map(s => { GEN.push({ from: 'samples/counter-sale.html', url: `components/${s}.html`, anchor: '' }); return `<li><a href="../components/${s}.html">${esc(COMPONENTS[s].title)}</a></li>`; }).join('')}</ul></div>`).join('');
-  return hero({ cat: 'Samples', crumb: '<a href="../samples/counter-sale.html">Samples</a>', title: 'Counter sale screen', lead: 'A whole Counter sale, built only from Capsule components and tokens. It works: search, add, change the bill and save.', facts: [`<b>${SAMPLE_USES.length}</b> components`, `<b>${MODES.length}</b> screen sizes`] }) + `
+  return hero({ cat: 'Samples', crumb: '<a href="../samples/counter-sale.html">Samples</a>', title: 'Counter sale screen', lead: 'A whole Counter sale, built only from Capsule components and tokens. It works: search, add, change the bill and save.', facts: [`<b>${SAMPLE_USES.length}</b> components`, '<b>3</b> desktop sizes'] }) + `
 <div class="sv" id="sv" data-size="fit" data-nolink>
 <div class="sv-bar"><span class="sv-title">${dot('Samples', 'sm')}<b>Counter sale</b><small>Sample screen</small></span>
 <div class="sv-seg" role="group" aria-label="Frame size">${seg}</div><span class="sv-dim" id="sv-dim"></span>
@@ -485,7 +485,7 @@ function sample() {
 <h2>Try it</h2>
 ${list(['Type <b>dolo</b> or <b>augmentin</b> in the medicine search, then press Enter to add it. Type a name that is not there to see the options.', 'Click a row, then press + or - to change the quantity, or Delete to remove it. The bill and the Net Amount follow.', 'Press Save, or Alt+P. Azithral is on Schedule H, so the dialog asks for the doctor first. Then the toast confirms the bill.', 'Press Ctrl Space for the quick menu. Click Counter 2 to see a free counter, and Purchase for an empty screen.', 'Change the payment mode, use the credit, or hover the patient address to see the tooltip.'])}
 <h2>Frame sizes</h2>
-<p>Fit fills the frame, so the screen follows your window. Desktop, Compact, Large and Mobile set the frame to that Screen size, and the unit <code>--u</code> changes with it: 4px on Desktop, 3px on Compact, 5px on Large. Mobile stacks the columns and pins the save bar to the bottom.</p>
+<p>Fit fills the frame, so the screen follows your window. Desktop, Compact and Large set the frame to that Screen size, and the unit <code>--u</code> changes with it: 4px on Desktop, 3px on Compact, 5px on Large. Pharmora is a desktop app, so this sample has no phone view.</p>
 <h2>Components on this screen</h2>
 <p>Every one of the ${NCOMP} components is on this screen. Click one to read its page.</p>
 <div class="sv-groups">${groups}</div>`;
