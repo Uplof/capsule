@@ -611,3 +611,6 @@ add('empty-state', {
 });
 
 export const COMPONENTS = C;
+
+// The sample screen (docs/sample-app.mjs) reuses the same icons and logo.
+export { I as ICONS, logoMark as LOGO_MARK };

@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { COMPONENTS, COMPONENT_GROUPS, FIGMA_BASE } from '../docs/components.mjs';
+import { sampleApp } from '../docs/sample-app.mjs';
 
 const read = p => JSON.parse(fs.readFileSync(p, 'utf8'));
 const T = read('dist/json/tokens.json');
@@ -51,6 +52,7 @@ const CATS = {
   'Inputs': { icon: ic('<path d="M5 19l1-4L16 5l3 3L9 18Z"/><path d="M14 7l3 3"/>'), desc: 'Type, pick and switch: search, fields, selects and checkboxes.' },
   'Data display': { icon: ic('<rect x="3" y="5" width="18" height="14"/><path d="M3 10h18M3 15h18M9 5v14"/>'), desc: 'Show facts: tables, the bill slip, tags and chips.' },
   'Feedback and overlays': { icon: ic('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8Z"/><path d="M10 20a2 2 0 0 0 4 0"/>'), desc: 'Tell and ask: notes, toasts, dialogs and the quick menu.' },
+  'Samples': { icon: ic('<rect x="3" y="4" width="18" height="13"/><path d="M8 21h8M12 17v4"/>'), desc: 'A whole screen built only from Capsule components.' },
   'Empty states': { icon: ic('<path d="M3 13l3-8h12l3 8v6H3Z"/><path d="M3 13h5l1 3h6l1-3h5"/>'), desc: 'What a screen or list shows when there is nothing yet.' },
 };
 const catCls = n => 'c-' + slugCat(n);
@@ -63,6 +65,7 @@ const TOKENS = [['colour', 'Colour'], ['theme', 'Theme'], ['typography', 'Typogr
 const SIDEBAR = [
   { label: 'Guides', dir: 'guides', items: GUIDES.map(([s, t]) => ({ s, t })) },
   { label: 'Tokens', dir: 'tokens', items: TOKENS.map(([s, t]) => ({ s, t })) },
+  { label: 'Samples', dir: 'samples', items: [{ s: 'counter-sale', t: 'Counter sale screen' }] },
   { label: 'Components', dir: 'components', sub: COMPONENT_GROUPS.map(([g, list]) => ({ label: g, items: list.map(s => ({ s, t: COMPONENTS[s].title })) })) },
 ];
 for (const g of COMPONENT_GROUPS) for (const s of g[1]) { if (!COMPONENTS[s]) throw new Error('missing component ' + s); if (!FIGMA[s]) throw new Error('docs/figma-links.json has no entry for ' + s); }
@@ -206,7 +209,7 @@ function intro() {
   const toks = TOKENS.map(([s, t]) => `<a class="tokcard c-tokens nolink" href="../tokens/${s}.html"><span class="tc-h">${dot('Tokens', 'lg')}<span class="tc-t">${esc(t)}</span></span><span class="tc-d">${esc(TOKEN_DESC[s])}</span><span class="tc-f">${esc(COUNT()[s])}</span></a>`).join('');
   return hero({ cat: 'Guides', crumb: 'Guides', logo: true,
     lead: 'Capsule is the design system of Pharmora, the browser billing and stock software for Indian chemists. Version 2 is the system of the live Pharmora Lab: square, flat, calm.',
-    extra: `<a class="btn" href="../guides/how-to-use.html">How to use ${ICON.arrow}</a><a class="btn second" href="#components">Browse components</a><span class="pill ok">v${VERSION}</span>` }) + `
+    extra: `<a class="btn" href="../guides/how-to-use.html">How to use ${ICON.arrow}</a><a class="btn second" href="#components">Browse components</a><a class="btn second" href="../samples/counter-sale.html">See a sample screen</a><span class="pill ok">v${VERSION}</span>` }) + `
 <p>The tokens live in Figma as Variables. They sync to GitHub and are published to npm as ${cp('@mypharmora/capsule')}. The CSS variables carry the Lab's own names, so the Lab can use them with no renaming.</p>
 <div class="stat"><div class="box"><b>${nTokens}</b><span>tokens, generated from the repo</span></div><div class="box"><b>${nTheme}</b><span>theme colours, with the Lab's own names</span></div><div class="box"><b>${MODES.length}</b><span>screen sizes, set by one unit</span></div><div class="box"><b>${NCOMP}</b><span>components documented</span></div></div>
 <h2 id="components">Components</h2>
@@ -465,6 +468,29 @@ ${h('do-dont', 5, "Do and don't")}<div class="dd"><div class="dd-card good"><div
 ${h('tokens', 6, 'Tokens')}<p class="sec-note">Each token links to its row on the token page.</p>${chips(c.tokens)}</section>`;
 }
 
+// ---------- sample screen ----------
+const SAMPLE_USES = ['top-nav-bar', 'window-tab', 'global-search', 'counter-tab', 'medicine-search', 'status-strip', 'status-chip', 'note', 'table', 'tag', 'expiry-highlight', 'bar-action', 'keyboard-key', 'field', 'field-tooltip', 'small-action', 'bill-summary', 'amount-box', 'select', 'switch', 'checkbox', 'payment-mode', 'save-bar', 'action-list-row', 'option-row', 'quick-menu', 'dialog', 'form-input', 'button', 'toast', 'hint-box', 'empty-state'];
+for (const s of SAMPLE_USES) if (!COMPONENTS[s]) throw new Error('sample uses a missing component ' + s);
+for (const [, l] of COMPONENT_GROUPS) for (const s of l) if (!SAMPLE_USES.includes(s)) throw new Error('component not on the sample screen: ' + s);
+function sample() {
+  const seg = [['fit', 'Fit'], ['desktop', 'Desktop'], ['compact', 'Compact'], ['large', 'Large'], ['mobile', 'Mobile']].map(([k, t]) => `<button data-size="${k}" aria-pressed="${k === 'fit'}">${t}</button>`).join('');
+  const groups = COMPONENT_GROUPS.map(([g, l]) => `<div class="sv-g"><h3>${dot(g, 'sm')}${esc(g)}</h3><ul class="tight nolink">${l.map(s => { GEN.push({ from: 'samples/counter-sale.html', url: `components/${s}.html`, anchor: '' }); return `<li><a href="../components/${s}.html">${esc(COMPONENTS[s].title)}</a></li>`; }).join('')}</ul></div>`).join('');
+  return hero({ cat: 'Samples', crumb: '<a href="../samples/counter-sale.html">Samples</a>', title: 'Counter sale screen', lead: 'A whole Counter sale, built only from Capsule components and tokens. It works: search, add, change the bill and save.', facts: [`<b>${SAMPLE_USES.length}</b> components`, `<b>${MODES.length}</b> screen sizes`] }) + `
+<div class="sv" id="sv" data-size="fit" data-nolink>
+<div class="sv-bar"><span class="sv-title">${dot('Samples', 'sm')}<b>Counter sale</b><small>Sample screen</small></span>
+<div class="sv-seg" role="group" aria-label="Frame size">${seg}</div><span class="sv-dim" id="sv-dim"></span>
+<a class="btn second" href="counter-sale-app.html" target="_blank" rel="noopener">Open in new tab ${ICON.ext}</a><button class="btn" id="sv-full" aria-pressed="false">Full screen</button></div>
+<div class="sv-stage" id="sv-stage"><div class="sv-box" id="sv-box"><iframe id="sv-frame" src="counter-sale-app.html" title="Counter sale sample screen"></iframe></div></div>
+</div>
+<h2>Try it</h2>
+${list(['Type <b>dolo</b> or <b>augmentin</b> in the medicine search, then press Enter to add it. Type a name that is not there to see the options.', 'Click a row, then press + or - to change the quantity, or Delete to remove it. The bill and the Net Amount follow.', 'Press Save, or Alt+P. Azithral is on Schedule H, so the dialog asks for the doctor first. Then the toast confirms the bill.', 'Press Ctrl Space for the quick menu. Click Counter 2 to see a free counter, and Purchase for an empty screen.', 'Change the payment mode, use the credit, or hover the patient address to see the tooltip.'])}
+<h2>Frame sizes</h2>
+<p>Fit fills the frame, so the screen follows your window. Desktop, Compact, Large and Mobile set the frame to that Screen size, and the unit <code>--u</code> changes with it: 4px on Desktop, 3px on Compact, 5px on Large. Mobile stacks the columns and pins the save bar to the bottom.</p>
+<h2>Components on this screen</h2>
+<p>Every one of the ${NCOMP} components is on this screen. Click one to read its page.</p>
+<div class="sv-groups">${groups}</div>`;
+}
+
 // ---------- register pages ----------
 function withIds(body) {
   const used = new Set(), toc = [];
@@ -485,6 +511,7 @@ function addPage(o) {
 }
 for (const [s, t] of GUIDES) addPage({ url: `guides/${s}.html`, title: t, group: 'Guides', cat: 'Guides', body: guideFns[s](), kw: '' });
 for (const [s, t] of TOKENS) addPage({ url: `tokens/${s}.html`, title: t, group: 'Tokens', cat: 'Tokens', body: tokFns[s](), kw: '' });
+addPage({ url: 'samples/counter-sale.html', title: 'Counter sale screen', group: 'Samples', cat: 'Samples', body: sample(), kw: 'sample screen counter sale full screen example demo' });
 for (const [g, list_] of COMPONENT_GROUPS) for (const s of list_) { const c = COMPONENTS[s]; c.group = g; pages.push({ url: `components/${s}.html`, title: c.title, group: 'Components · ' + g, cat: g, body: component(c), toc: COMP_SECTIONS, numbered: true, related: relatedFor(s), kw: [s, c.desc.join(' '), c.variants.join(' '), c.example].join(' ') }); }
 
 // ---------- search index ----------
@@ -556,10 +583,12 @@ ${pager(idx, root)}
 
 // ---------- write ----------
 fs.rmSync(OUT, { recursive: true, force: true });
-for (const d of ['guides', 'tokens', 'components']) fs.mkdirSync(path.join(OUT, d), { recursive: true });
+for (const d of ['guides', 'tokens', 'components', 'samples']) fs.mkdirSync(path.join(OUT, d), { recursive: true });
 fs.copyFileSync('dist/css/capsule.css', path.join(OUT, 'capsule.css'));
 fs.copyFileSync('docs/docs.css', path.join(OUT, 'docs.css'));
 fs.copyFileSync('docs/docs.js', path.join(OUT, 'docs.js'));
+fs.copyFileSync('docs/sample.js', path.join(OUT, 'samples', 'sample.js'));
+fs.writeFileSync(path.join(OUT, 'samples', 'counter-sale-app.html'), sampleApp());
 fs.copyFileSync('docs/assets/capsule-logo.svg', path.join(OUT, 'capsule-logo.svg'));
 fs.writeFileSync(path.join(OUT, 'search-index.js'), 'window.CAP_SEARCH=' + JSON.stringify(search) + ';\n');
 for (const p of pages) fs.writeFileSync(path.join(OUT, p.url), shell(p, p.url, '../'));
@@ -598,7 +627,7 @@ for (const s of search) {
   else if (a && !fs.readFileSync(path.join(OUT, u), 'utf8').includes(`id="${a}"`)) { console.error('search points to missing anchor', s.u); bad++; }
 }
 // rule check: no raw colours in the docs shell or previews
-for (const f of ['docs/docs.css', 'docs/components.mjs', 'docs/docs.js']) { const m = fs.readFileSync(f, 'utf8').match(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|oklch\(/g); if (m) { console.error('raw colour in', f, m.slice(0, 3)); bad++; } }
+for (const f of ['docs/docs.css', 'docs/components.mjs', 'docs/docs.js', 'docs/sample.js', 'docs/sample-app.mjs']) { const m = fs.readFileSync(f, 'utf8').match(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|oklch\(/g); if (m) { console.error('raw colour in', f, m.slice(0, 3)); bad++; } }
 // rule check: no em dashes in page text
 for (const f of files) if (/—/.test(HTML[path.resolve(f)])) { console.error('em dash in', f); bad++; }
 const total = STATS.auto + STATS.chips + STATS.used;

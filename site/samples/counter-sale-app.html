@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Counter sale · Capsule sample</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Outfit:wght@500;600&display=swap">
+<link rel="stylesheet" href="../capsule.css"><link rel="stylesheet" href="../docs.css">
+</head>
+<body class="sx">
+<div class="sx-app">
+<header class="x-nav sx-nav">
+  <div class="x-logo"><svg viewBox="0 13.6 58 59.9" fill="currentColor" aria-hidden="true"><path d="M15.4822 73.5L15.4822 34.8967C15.4822 23.1842 25.0286 13.6378 36.7411 13.6378C48.4535 13.6378 58 23.1842 58 34.8967C58 46.6091 49.4535 56.1556 37.7411 56.1556H35.9822V45H37.7411C43.7577 45 47.5711 40.9133 47.5711 34.8967C47.5711 28.88 42.7577 24.0667 36.7411 24.0667C30.7244 24.0667 25.9111 28.88 25.9111 34.8967L25.9111 73.5H15.4822Z"/><path d="M31 56V45H0V56H31Z"/></svg><span class="wd">Pharmora</span></div>
+  <div class="x-tabs" role="tablist"><div class="x-tab on" data-view="sale" role="tab" tabindex="0" aria-selected="true"><span>Counter sale</span><span class="x"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div><div class="x-tab " data-view="purchase" role="tab" tabindex="0" aria-selected="false"><span>Purchase</span><span class="x"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div><div class="x-tab " data-view="stock" role="tab" tabindex="0" aria-selected="false"><span>Closing stock</span><span class="x"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div><span class="x-newtab"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></div>
+  <button class="x-search" id="open-quick"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="lbl">Search anything</span><span class="x-key">Ctrl Space</span></button>
+  <div class="x-store"><span><b>Shree Medico</b><small>Synced just now</small></span><i><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i></div>
+</header>
+
+<main class="sx-view" data-view="sale">
+<div class="sx-sale">
+  <section class="sx-work">
+    <div class="sx-findwrap">
+      <label class="x-find" id="find"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="in" id="find-in" placeholder="Type a medicine name, or scan" autocomplete="off"><span class="x-key">F2</span></label>
+      <div class="sx-drop" id="drop" hidden></div>
+    </div>
+    <div class="x-strip" id="strip"></div>
+    <div class="x-note careful sx-note" id="sch-note" hidden></div>
+    <div class="sx-panel" id="panel"></div>
+    <div class="sx-stock" id="stockbar"></div>
+    <div class="x-acts"><button class="x-act" data-act="promise"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Promise Order <span class="x-key">Alt+O</span></button><button class="x-act" data-act="order"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Add to order <span class="x-key">Alt+L</span></button><button class="x-act" data-act="return"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 4 10l5 5"/><path d="M4 10h11a5 5 0 0 1 0 10h-3"/></svg>Return <span class="x-key">Alt+F2</span></button><button class="x-act" data-act="substitute"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>Substitute <span class="x-key">F3</span></button></div>
+  </section>
+
+  <section class="sx-people">
+    <div class="x-fields"><span class="sx-ico"><span class="x-rd sm people"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span></span><label class="x-field " data-field="mobile"><span class="l"><span>Patient's mobile</span><span>Alt+M</span></span><input class="v" id="f-mobile" value="" autocomplete="off"></label><label class="x-field " data-field="name"><span class="l"><span>Patient's name</span><span>Name</span></span><input class="v" id="f-name" value="" autocomplete="off"></label><label class="x-field sx-tipf" data-field="address"><span class="x-tip" id="addr-tip" hidden></span><span class="l"><span>Patient's address</span><span>House, area</span></span><input class="v" id="f-address" autocomplete="off"></label><button class="x-small sx-hist" data-act="history">History <span class="x-key">Alt+H</span></button></div>
+    <div class="x-fields"><span class="sx-ico"><span class="x-rd sm money"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span></span><label class="x-field " data-field="doctor"><span class="l"><span>Doctor's name</span><span>Name</span></span><input class="v" id="f-doctor" value="" autocomplete="off"></label><label class="x-field " data-field="docaddr"><span class="l"><span>Doctor's address</span><span>Clinic, area</span></span><input class="v" id="f-docaddr" value="" autocomplete="off"></label><label class="x-field " data-field="docphone"><span class="l"><span>Doctor's phone</span><span></span></span><input class="v" id="f-docphone" value="" autocomplete="off"></label><label class="x-field " data-field="rxdate"><span class="l"><span>Prescription date</span><span>Choose</span></span><input class="v" id="f-rxdate" value="" autocomplete="off"></label></div>
+  </section>
+
+  <aside class="sx-bill">
+    <div class="x-counters" id="counters"></div>
+    <div class="x-slip" id="slip"></div>
+    <div class="x-duo"><label class="x-box"><span class="l">Discount %</span><input class="v" id="disc" inputmode="decimal"></label><label class="x-box"><span class="l">Less</span><input class="v" id="less" inputmode="decimal"></label></div>
+    <div class="sx-extras">
+      <div class="x-dd" id="dd"><span class="sx-ddl">Salesman</span><button class="btn" id="dd-btn" aria-haspopup="listbox" aria-expanded="false"><span id="dd-val">Anil</span><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="x-ddl" id="dd-list" role="listbox" hidden><div class="hi" data-v="Anil">Anil <svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></div><div data-v="Meena">Meena</div><div data-v="Owner">Owner</div></div></div>
+      <label class="x-switch"><span class="x-track on" id="wa"></span>Send bill on WhatsApp</label>
+      <label class="x-check"><input type="checkbox" id="print" checked>Print the bill</label>
+    </div>
+    <div class="x-net" id="net"><span>Net Amount</span><span>0.00</span></div>
+    <div class="x-modes" id="modes"><button class="x-mode on" data-mode="Cash"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12"/><circle cx="12" cy="12" r="3"/></svg>Cash</button><button class="x-mode " data-mode="UPI"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18"/><path d="M11 18h2"/></svg>UPI</button><button class="x-mode " data-mode="Card"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><path d="M3 10h18"/></svg>Card</button><button class="x-mode " data-mode="Credit"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v12H4zM4 7l3-3h10l3 3"/></svg>Credit</button><button class="x-mode " data-mode="Split"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v6M12 9 5 20M12 9l7 11"/></svg>Split</button></div>
+    <button class="x-save" id="save"><span class="tx"><b id="save-t">Save</b><small id="save-s"></small></span><span class="k">Alt+P</span></button>
+  </aside>
+</div>
+</main>
+
+<main class="sx-view sx-pad" data-view="purchase" hidden>
+  <div class="x-hint"><span class="x-rd buy"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span class="tx"><b>New purchase</b>Add the supplier, then type or import the lines. Each line is checked against the order.</span><span class="ks"><span><span class="x-key">Alt+S</span>Supplier</span><span><span class="x-key">Alt+I</span>Import a file</span><span><span class="x-key">Alt+E</span>Bills by email</span></span></div>
+  <div class="x-empty sx-grow"><h1>No lines yet</h1><p>This sample shows the Counter sale only. Press Ctrl Space to go back.</p><button class="x-btn dark" data-go="sale">Back to Counter sale</button></div>
+</main>
+
+<main class="sx-view sx-pad" data-view="stock" hidden>
+  <div class="x-empty sx-grow"><h1>Nothing to show</h1><p>Pick a screen from the top, or press Ctrl Space.</p><button class="x-btn" data-go="sale">Back to Counter sale</button></div>
+</main>
+</div>
+
+<div class="sx-over" id="quick" hidden>
+  <div class="x-quick" role="dialog" aria-label="Search anything">
+    <div class="qh"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="quick-in" placeholder="Search anything" autocomplete="off"><span class="x-key">Esc</span></div>
+    <div class="grp"><h3>Sell</h3><div class="tiles"><button class="x-app" data-go="sale"><span class="x-rd sell"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12"/><circle cx="12" cy="12" r="3"/></svg></span>Counter sale<small>F1</small></button><button class="x-app" data-soon><span class="x-rd sell"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 4 10l5 5"/><path d="M4 10h11a5 5 0 0 1 0 10h-3"/></svg></span>Returns<small>F2</small></button></div></div>
+    <div class="grp"><h3>Buy</h3><div class="tiles"><button class="x-app" data-go="purchase"><span class="x-rd buy"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span>Purchase<small>F9</small></button><button class="x-app" data-soon><span class="x-rd buy"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span>Orders<small>F10</small></button></div></div>
+    <div class="grp"><h3>Stock</h3><div class="tiles"><button class="x-app" data-go="stock"><span class="x-rd stock"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4Z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></span>Closing stock<small>F6</small></button><button class="x-app" data-soon><span class="x-rd stock"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Near expiry<small>F7</small></button></div></div>
+    <div class="grp"><h3>Reports</h3><div class="tiles"><button class="x-app" data-soon><span class="x-rd reports"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>Sale bills<small>F4</small></button><button class="x-app" data-soon><span class="x-rd people"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Customers<small>F5</small></button></div></div>
+  </div>
+</div>
+
+<div class="sx-over" id="dlg" hidden>
+  <div class="x-dlg" role="dialog" aria-labelledby="dlg-h">
+    <header><span class="x-rd money"><svg class="x-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><div><h2 id="dlg-h">Add the doctor</h2><p id="dlg-p">This bill has a prescription medicine. You can still save without it.</p></div></header>
+    <div class="bigm"><span>Net Amount</span><b id="dlg-net">0.00</b></div>
+    <div class="form"><label class="x-fi focus"><span class="l">Doctor's name</span><input class="in" id="dlg-doc" autocomplete="off" placeholder="As on the prescription"></label><label class="x-fi"><span class="l">Prescription date</span><input class="in" id="dlg-date" autocomplete="off"></label></div>
+    <footer><span class="tx">Enter saves the bill</span><button class="x-btn" id="dlg-close">Close <span class="x-key">Esc</span></button><button class="x-btn" id="dlg-skip">Save without</button><button class="x-btn dark" id="dlg-save">Save <span class="x-key">Enter</span></button></footer>
+  </div>
+</div>
+
+<div class="sx-toastwrap"><div class="x-toast" id="toast" role="status" hidden></div></div>
+<script src="sample.js"></script>
+</body></html>

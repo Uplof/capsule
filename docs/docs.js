@@ -84,3 +84,34 @@
   fit(); window.addEventListener('resize', fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();
+
+// Sample screen viewer: full screen (the default) or inside the docs, and a frame size per Capsule screen size mode.
+(function () {
+  var sv = document.getElementById('sv'); if (!sv) return;
+  var stage = document.getElementById('sv-stage'), box = document.getElementById('sv-box'), fr = document.getElementById('sv-frame');
+  var dim = document.getElementById('sv-dim'), full = document.getElementById('sv-full'), KEY = 'capsule-sample-view';
+  var SIZES = { desktop: [1440, 900], compact: [1180, 760], large: [1920, 1080], mobile: [390, 844] };
+  function layout() {
+    var s = sv.getAttribute('data-size'), W = stage.clientWidth, H = stage.clientHeight;
+    if (s === 'fit') { fr.style.transform = ''; fr.style.width = fr.style.height = ''; box.style.width = box.style.height = ''; dim.textContent = W + ' x ' + H; return; }
+    var w = SIZES[s][0], h = SIZES[s][1], k = Math.min(1, (W - 32) / w, (H - 32) / h);
+    fr.style.width = w + 'px'; fr.style.height = h + 'px'; fr.style.transform = 'scale(' + k + ')';
+    box.style.width = Math.round(w * k) + 'px'; box.style.height = Math.round(h * k) + 'px';
+    dim.textContent = w + ' x ' + h + (k < 1 ? ', shown at ' + Math.round(k * 100) + '%' : '');
+  }
+  function setFull(on) {
+    sv.classList.toggle('full', on); document.documentElement.classList.toggle('sv-lock', on);
+    full.innerHTML = on ? 'Default view' : 'Full screen'; full.setAttribute('aria-pressed', on ? 'true' : 'false');
+    try { localStorage.setItem(KEY, on ? 'full' : 'default'); } catch (e) {}
+    layout();
+  }
+  sv.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-size]');
+    if (b && b !== sv) { sv.setAttribute('data-size', b.getAttribute('data-size')); [].forEach.call(sv.querySelectorAll('.sv-seg button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); layout(); }
+    if (e.target.closest('#sv-full')) setFull(!sv.classList.contains('full'));
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sv.classList.contains('full')) setFull(false); });
+  window.addEventListener('resize', layout);
+  var saved = 'full'; try { saved = localStorage.getItem(KEY) || 'full'; } catch (e) {}
+  setFull(saved !== 'default');
+})();
