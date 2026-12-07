@@ -279,18 +279,29 @@ ${code(AGENT_PROMPT, 'agent-prompt')}`;
 }
 
 function updating() {
-  const steps = [
-    ['Figma Variables', 'A designer edits Primitives, Theme or Screen size in the Capsule Figma file.'],
-    ['Push tokens plugin', 'In Figma, run Capsule: Push tokens. It shows what changed and opens a pull request.'],
-    ['GitHub PR', 'The pull request lists every token that changed, with old and new values.'],
-    ['Check', 'The build checks that text and background pairs pass AA contrast (4.5:1).'],
-    ['Merge', 'A reviewer approves and merges to main.'],
-    ['npm publish', 'A GitHub Action builds the files and publishes @mypharmora/capsule.'],
-    ['npm update', 'Developers run npm update @mypharmora/capsule. The app picks up the new tokens.'],
+  // Three stages, grouped by who acts. Each step says who does it and what comes out of it.
+  const stages = [
+    ['Design', 'In Figma', [
+      ['Edit the variables', 'Designer', 'Change <a href="../tokens/colour.html">Primitives</a>, <a href="../tokens/theme.html">Theme</a> or <a href="../tokens/screen-size.html">Screen size</a> in the Capsule Figma file.', 'Variables changed'],
+      ['Push tokens', 'Designer', 'Run <b>Capsule: Push tokens</b>. The plugin shows every change before anything is sent.', 'Pull request opened'],
+    ]],
+    ['Review', 'On GitHub', [
+      ['Read the diff', 'Reviewer', 'The pull request lists each token that changed, with its old and new value.', 'Change is visible'],
+      ['Contrast check', 'Automatic', 'The build tests every text and background pair against WCAG AA (4.5:1).', 'Fails here = nothing ships', 'stop'],
+      ['Merge', 'Reviewer', 'A reviewer approves and merges to main.', 'Merged to main'],
+    ]],
+    ['Ship', 'To the app', [
+      ['Publish', 'Automatic', 'A GitHub Action builds the files and publishes <code>@mypharmora/capsule</code> to npm.', 'New version on npm'],
+      ['Update', 'Developer', 'Run <code>npm update @mypharmora/capsule</code>. The app picks up the new tokens.', 'Live in the app', 'good'],
+    ]],
   ];
-  const html = steps.map((s, i) => `<div class="step"><span class="n">${i + 1}</span><b>${s[0]}</b><span>${s[1]}</span></div>${i < steps.length - 1 ? `<div class="arrow">${ICON.arrow}</div>` : ''}`).join('');
-  return hero({ cat: 'Guides', crumb: CRUMB.guides, title: 'Updating tokens', lead: 'A token change goes from Figma to the app in seven steps. No one edits the built files by hand.', facts: ['<b>7</b> steps'] }) + `
-<div class="flow">${html}</div>
+  let n = 0;
+  const html = stages.map(([name, where, steps], si) => `<section class="pipe-stage">
+  <header class="pipe-head"><span class="pipe-k">Stage ${si + 1}</span><b>${name}</b><em>${where}</em></header>
+  <ol class="pipe-steps">${steps.map(([t, who, d, out, tone]) => { n++; return `<li class="pipe-step"><span class="pipe-n">${n}</span><div class="pipe-body"><p class="pipe-t"><b>${t}</b><span class="pipe-who pipe-who-${who.toLowerCase()}">${who}</span></p><p class="pipe-d">${d}</p><p class="pipe-out${tone ? ' pipe-' + tone : ''}">${ICON.arrow}${out}</p></div></li>`; }).join('')}</ol>
+</section>`).join('');
+  return hero({ cat: 'Guides', crumb: CRUMB.guides, title: 'Updating tokens', lead: 'A token change goes from Figma to the app in seven steps. No one edits the built files by hand.', facts: ['<b>7</b> steps', '<b>3</b> stages', '<b>2</b> run on their own'] }) + `
+<div class="pipe">${html}</div>
 <h2>Good to know</h2>${list(['The tokens folder is the source. The dist folder and this site are built from it.', 'If a contrast pair drops below 4.5:1 the check fails and nothing is published.', 'Run npm run docs to rebuild this site from the same tokens, so the token pages stay current.'])}`;
 }
 
